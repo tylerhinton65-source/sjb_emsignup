@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Communion Ministers – SJB</title>
+<meta name="claude:search" content="A parish app for Extraordinary Ministers of Holy Communion. Volunteers pick a Mass from a date strip and tap an open spot on an interactive church floor plan to sign up; filled spots lock. A walkthrough animates where ministers gather and serve, and a roster tab reports coverage and who is serving, like a volunteer scheduling or booking app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, reverent, quietly modern — a well-made parish app.
+   IDEA: the church floor plan is the sign-up sheet; tap a spot to serve there.
+   PICTURE: the interactive floor plan, large, beside the list of spots.
+   COLOUR+TYPE: Jordan-river blue, liturgical gold, wine for the Precious Blood; Marcellus + Source Sans 3.
+   LAYOUT: app bar with tabs (bottom bar on phones); Schedule · How it works · Roster. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f7,#0a161c);--panel:light-dark(#ffffff,#10222b);--ink:light-dark(#13222a,#e7eef1);--muted:light-dark(#5b6c74,#9db0b9);
+--river:light-dark(#0f4c5c,#62b6ca);--river2:light-dark(#e3eef1,#14313c);--gold:light-dark(#b0861a,#e2ba4c);--wine:light-dark(#7a1f2b,#e46b7d);
+--line:light-dark(#dfe7ea,#213b46);--pew:light-dark(#d8c7a3,#5b4b2e);--floor:light-dark(#fbfcfc,#0d1d24);
+--band:light-dark(#0f4c5c,#165567);--band2:light-dark(#1d7089,#1b6478);--bandG:light-dark(#a37812,#8c6a16);--bandW:light-dark(#7a1f2b,#80303c);
+--shadow:0 1px 2px rgb(0 0 0/.05),0 8px 24px -12px rgb(15 76 92/.25);--r:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,var(--river2) 0,var(--bg) 460px) no-repeat,var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.card.h{padding:0;overflow:hidden}
+.ch{background:var(--band);color:#fff;padding:13px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;font-family:Marcellus,serif;font-size:19px;line-height:1.2}
+.ch small{font:600 13px/1.3 "Source Sans 3",sans-serif;opacity:.85}
+.ch.b2{background:var(--band2)}.ch.g{background:var(--bandG)}.ch.w{background:var(--bandW)}
+.cb{padding:10px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--river);color:var(--panel);font-weight:600}
+.btn.soft{background:var(--river2);color:var(--river)}.btn.danger{background:transparent;color:var(--wine);border:1px solid var(--wine)}
+.btn:disabled{opacity:.5;cursor:default}
+.seg{display:inline-flex;background:var(--river2);border-radius:12px;padding:4px;gap:2px}
+.seg button{min-height:38px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--river);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;color:#fff;white-space:nowrap}
+.tag.blood{background:var(--wine)}.tag.body{background:var(--gold)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--muted);font-weight:600}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--muted);font-size:13px}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--band) 94%,transparent);backdrop-filter:blur(10px);color:#fff}
+.bar .in{max-width:1240px;margin:0 auto;padding:10px max(4vw,14px);display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;flex:none;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:contain}
+.brand{flex:1}.brand b{display:block;font-family:Marcellus,serif;font-weight:400;font-size:21px;line-height:1.1}.brand span{font-size:13px;opacity:.8}
+.tabs{display:flex;gap:4px;background:rgb(255 255 255/.12);padding:4px;border-radius:12px}
+.tabs a{color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:8px 14px;border-radius:9px;opacity:.85;display:flex;gap:7px;align-items:center;min-height:38px}
+.tabs a[aria-current=page]{background:#fff;color:var(--river);opacity:1}
+.tabs svg{width:18px;height:18px}
+.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:rgb(255 255 255/.15);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.pill i{width:8px;height:8px;border-radius:50%;background:#f3c94f}.pill.live i{background:#5be3a1;box-shadow:0 0 0 3px rgb(91 227 161/.25)}
+@media(max-width:760px){
+  .tabs{position:fixed;left:0;right:0;bottom:0;border-radius:0;background:var(--panel);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;z-index:30}
+  .tabs a{color:var(--muted);flex-direction:column;gap:2px;font-size:12px;padding:6px 10px;flex:1;align-items:center}
+  .tabs a[aria-current=page]{background:var(--river2);color:var(--river)}
+  .brand span{display:none} body{padding-bottom:80px}}
+main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
+.view{display:none}.view.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+</style>
+<header class="bar"><div class="in">
+  <div class="logo">
+    <img src="sjb_logo.png" alt="St. John the Baptist Parish logo" onerror="this.remove();document.getElementById('emblem').style.display='block'">
+    <svg id="emblem" style="display:none" width="36" height="36" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 44 L8 22 Q26 2 44 22 Z" fill="#b0861a"/><g stroke="#fff" stroke-width="1.8" fill="none"><path d="M26 44 L14 18"/><path d="M26 44 L20 13"/><path d="M26 44 L26 11"/><path d="M26 44 L32 13"/><path d="M26 44 L38 18"/></g><path d="M26 44 Q22 49 26 51 Q30 49 26 44" fill="#0f4c5c"/></svg>
+  </div>
+  <div class="brand"><b>Communion Ministers</b><span>St. John the Baptist · Draper, Utah</span></div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#schedule" data-v="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Schedule</a>
+    <a href="#how" data-v="how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M7 8h10"/></svg>How it works</a>
+    <a href="#roster" data-v="roster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Roster</a>
+  </nav>
+  <span class="pill" id="status"><i></i>Connecting</span>
+</div></header>
+
+<main>
+
+<style>
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
+.chip{flex:none;scroll-snap-align:start;width:96px;padding:10px 8px 12px;border-radius:16px;border:1px solid var(--line);background:var(--panel);display:grid;justify-items:center;gap:2px;box-shadow:var(--shadow);transition:transform .15s}
+.chip:hover{transform:translateY(-2px)}
+.chip .d{font-size:13px;color:var(--muted);font-weight:600}.chip .n{font-family:Marcellus,serif;font-size:28px;line-height:1}.chip .t{font-size:13px;font-weight:600;white-space:nowrap}
+.chip svg{width:34px;height:34px;margin-top:4px}
+.chip[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}.chip[aria-pressed=true] .d{color:rgb(255 255 255/.8)}
+.chip.special{border-color:var(--gold)}
+.mhead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin:6px 0 16px}
+.mhead h1{font-size:clamp(26px,3.4vw,38px)}
+.mhead select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 12px;max-width:100%}
+.prog{display:flex;align-items:center;gap:10px;margin-top:8px}.prog .track{width:160px;height:8px;border-radius:4px;background:var(--river2);overflow:hidden}.prog .track i{display:block;height:100%;background:var(--gold);transition:width .5s}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}}
+.plan{padding:10px}.plan svg{width:100%;height:auto;display:block}
+.plan .hint{display:flex;gap:14px;flex-wrap:wrap;padding:6px 8px 2px;font-size:13px;color:var(--muted)}
+.plan .hint i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.spots{padding:0}
+.spots h3{font-size:18px;padding:12px 12px 6px;color:var(--river)}
+.spot{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:14px;min-height:60px}
+.spot:hover,.spot.hl{background:var(--river2)}
+.num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff}
+.num.open{background:transparent!important;border:2px dashed currentColor}
+.spot .r{font-weight:700}.spot .w{font-size:13.5px;color:var(--muted);display:block;line-height:1.3}
+.spot .who{font-weight:600;color:var(--river);text-align:right;font-size:15px}
+.spot .go{font-weight:600;color:var(--river);background:var(--river2);border-radius:99px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.spot:hover .go{background:var(--river);color:var(--panel)}
+.mine{font-size:12px;color:var(--gold);font-weight:700;display:block}
+</style>
+<section class="view" id="v-schedule">
+  <div class="strip" id="strip" aria-label="Upcoming Masses"></div>
+  <div class="mhead">
+    <div><div class="muted small" id="mLabel"></div><h1 id="mTitle"></h1>
+      <div class="prog"><span class="track"><i id="mBar"></i></span><span class="small muted" id="mCount"></span></div></div>
+    <label class="small muted" style="display:grid;gap:4px">Jump to a Mass<select id="svc"></select></label>
+  </div>
+  <div class="grid">
+    <div class="card plan h"><div class="ch"><span>Floor plan</span><small>Tap an open spot to sign up</small></div><div class="cb"><svg id="planSvg" viewBox="0 0 900 720" role="img" aria-label="Floor plan: tap an open spot to sign up"></svg>
+      <div class="hint"><span><i style="border:2px dashed var(--muted)"></i>Open — tap to sign up</span><span><i style="background:var(--gold)"></i>Precious Body</span><span><i style="background:var(--wine)"></i>Precious Blood</span></div></div></div>
+    <div class="card spots h" id="spots"></div>
+  </div>
+</section>
+
+<style>
+.howtop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.howtop h1{font-size:clamp(26px,3.4vw,38px)}
+.steptitle{font-weight:600;color:var(--river);margin:0 0 10px;min-height:1.5em}
+.m{transition:transform 1.3s cubic-bezier(.5,0,.25,1)}
+.m text{font-size:11px;font-weight:700;pointer-events:none}
+#flows{transition:opacity .6s}#flows path{fill:none;stroke-width:2.5}#flows path.cross{stroke-width:4}
+#stepT{font:600 16px/1.3 "Source Sans 3",sans-serif}
+.legend2{display:grid;gap:2px}
+.legend2 .spot{cursor:default}
+</style>
+<section class="view" id="v-how">
+  <div class="howtop"><h1>How Communion is distributed</h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Step">
+      <button data-step="1">1 · Gather</button><button data-step="2">2 · Stations</button><button data-step="3">3 · Communion</button></div>
+      <button class="btn soft" id="play">▶ Play</button></div></div>
+  <div class="grid">
+    <div class="card plan h"><div class="ch"><span id="stepT"></span></div><div class="cb"><svg id="howSvg" viewBox="0 0 900 720" role="img" aria-label="Animated floor plan of ministers and congregation"></svg>
+      <div class="hint"><span><i style="background:var(--gold)"></i>Precious Body</span><span><i style="background:var(--wine)"></i>Precious Blood</span><span><i style="background:var(--river)"></i>Priest / Deacon</span><span><i style="background:#7d8f96"></i>Coming up</span><span><i style="background:var(--wine);border-radius:2px;height:4px;width:16px;vertical-align:3px"></i>Precious Body → Precious Blood</span><span><i style="border:2px dashed var(--muted);border-radius:2px;height:0;width:16px;vertical-align:3px"></i>Back to seat</span></div></div></div>
+    <div class="card spots h"><div class="ch g"><span>Who goes where</span><small>10 ministers per Mass</small></div><div class="legend2 cb" id="legend"></div>
+      <p class="small muted" style="padding:0 20px 16px;margin:0">Draft from the hand-drawn sketch — spots 4 and 5 and the return paths are best guesses.</p></div>
+  </div>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0 20px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{padding:16px 18px;border:0;color:#fff;background:var(--band)}.stat:nth-child(2){background:var(--bandG)}.stat:nth-child(3){background:var(--bandW)}.stat:nth-child(4){background:var(--band2)}.stat b{display:block;font-family:Marcellus,serif;font-weight:400;font-size:clamp(28px,3vw,38px);line-height:1.1}.stat span{font-size:14px;opacity:.88}
+.cov{padding:8px}.cov button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 52px;gap:12px;align-items:center;width:100%;border:0;background:transparent;padding:10px;border-radius:12px;text-align:left;min-height:44px}
+.cov button:hover{background:var(--river2)}.cov .track{height:8px;border-radius:4px;background:var(--river2);overflow:hidden}.cov .track i{display:block;height:100%;background:var(--gold)}.cov .track i.full{background:var(--river)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 10px}
+.tools input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px;flex:1 1 220px}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;align-items:start}
+@media(max-width:940px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.x{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+</style>
+<section class="view" id="v-roster">
+  <h1 style="font-size:clamp(26px,3.4vw,38px)">Roster</h1>
+  <div class="stats" id="stats"></div>
+  <div class="rgrid">
+    <div class="card h"><div class="ch"><span>Coverage</span><small>Tap a Mass to open it</small></div><div class="cov" id="cov"></div></div>
+    <div>
+      <div class="tools" style="margin-top:0"><input id="q" type="search" placeholder="Search a name…" aria-label="Search by minister name">
+        <div class="seg" role="group" aria-label="Filter"><button data-f="all" aria-pressed="true">Signed up</button><button data-f="open">Open spots</button></div>
+        <button class="btn soft" id="copy">Copy CSV</button></div>
+      <p class="small muted" id="copied" aria-live="polite" style="margin:0 0 6px"></p>
+      <div class="card h"><div class="ch b2"><span>Who's serving</span><small id="repN"></small></div><div style="padding:4px 10px;overflow-x:auto"><table class="stack" id="repT"><thead><tr><th>Mass</th><th>Spot</th><th>Carries</th><th>Minister</th><th>Contact</th><th></th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgb(5 20 26/.45);backdrop-filter:blur(3px);z-index:50;display:none;align-items:end;justify-content:center}
+.scrim.on{display:flex;animation:fade .2s}
+.sheet{width:min(520px,100%);background:var(--panel);border-radius:24px 24px 0 0;padding:10px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgb(0 0 0/.2);animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:640px){.scrim{align-items:center}.sheet{border-radius:24px;padding-bottom:24px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h2{font-size:26px;margin:8px 0 4px}
+.sheet .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.sheet form{display:grid;gap:12px;margin-top:18px}
+.sheet label{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--muted)}
+.sheet input{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+.sheet .row{display:flex;gap:10px;margin-top:6px}.sheet .row .btn{flex:1}
+.err{color:var(--wine);font-size:14px;min-height:1.2em;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--panel);padding:12px 18px;border-radius:14px;z-index:60;transition:.3s;font-weight:600;max-width:calc(100% - 28px);box-shadow:var(--shadow)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.toast{bottom:92px}}
+</style>
+<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" id="sheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ================= CONFIG — edit these ================= */
+const CONFIG = {
+  SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
+  WEEKS_AHEAD: 10,
+  WEEKEND: [ {d:0,t:"17:00",label:"Saturday Vigil"}, {d:1,t:"08:30",label:"Sunday Mass"}, {d:1,t:"11:00",label:"Sunday Mass"}, {d:1,t:"17:00",label:"Sunday Mass"} ],
+  SPECIAL: [
+    {date:"2026-12-24",t:"16:00",label:"Christmas Eve"}, {date:"2026-12-24",t:"19:00",label:"Christmas Eve"},
+    {date:"2026-12-24",t:"23:59",label:"Christmas Midnight Mass"}, {date:"2026-12-25",t:"10:00",label:"Christmas Day"},
+    {date:"2027-01-01",t:"10:00",label:"Solemnity of Mary"} ]
+};
+
+/* ================= ROLES & FLOOR-PLAN COORDINATES (900×720) ================= */
+const SIDES = {C:"Choir side", B:"Baptismal side"};
+const ROLES = [
+  {n:1,k:"blood",gx:325,gy:60, dx:140,dy:228, go:"Outer side of the {aisle}, next to Precious Body #2"},
+  {n:2,k:"body", gx:325,gy:84, dx:200,dy:228, go:"Head of the {aisle}"},
+  {n:3,k:"body", gx:325,gy:108,dx:330,dy:582, go:"Back of the church, serving back seating"},
+  {n:4,k:"blood",gx:325,gy:132,dx:392,dy:200, go:"Front, beside the center aisle"},
+  {n:5,k:"blood",gx:325,gy:156,dx:392,dy:236, go:"Front, beside the center aisle"}];
+const SPOTS = [];
+for (const s of ["C","B"]) for (const r of ROLES) { const m = s==="B" ? x=>900-x : x=>x;
+  SPOTS.push({id:s+r.n, side:s, n:r.n, k:r.k, carries:r.k==="body"?"Precious Body":"Precious Blood", g:[m(r.gx),r.gy], d:[m(r.dx),r.dy],
+    go:r.go.replace("{aisle}", s==="C"?"choir-side aisle":"baptismal-side aisle")}); }
+const CLERGY = [{id:"P",g:[436,82],d:[437,214]},{id:"D",g:[464,82],d:[463,214]}];
+// Congregation paths (choir side; the baptismal side mirrors). up → Precious Body, cross → Precious Blood, back → seat
+const FLOWS_L = [
+  {up:[[120,430],[200,430],[200,246]], cross:[[200,246],[140,246]], back:[[140,246],[40,246],[40,430],[110,430]]},
+  {up:[[330,380],[450,380],[450,234]], cross:[[450,234],[450,254],[392,254]], back:[[392,254],[392,266],[228,266],[228,380],[300,380]]},
+  {up:[[200,650],[200,600],[316,600]], cross:null, back:[[316,600],[316,650],[240,650]]}];
+const mirror = pts => pts && pts.map(([x,y]) => [900-x,y]);
+const FLOWS = [...FLOWS_L, ...FLOWS_L.map(f => ({up:mirror(f.up), cross:mirror(f.cross), back:mirror(f.back)}))];
+const STEPS = {1:"Ministers gather around the priest at the altar, in order 1–5 on each side.",
+  2:"Each minister walks out to a station.", 3:"Receive the Precious Body, step over to the Precious Blood, then return to your seat."};
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const fmtTime = t => { if(t==="23:59") return "Midnight"; let [h,m]=t.split(":").map(Number); const ap=h>=12?"PM":"AM"; h=h%12||12; return `${h}:${pad(m)} ${ap}`; };
+const fmtDate = (s,o={weekday:"short",month:"short",day:"numeric"}) => parseYmd(s).toLocaleDateString(undefined,o);
+const initials = n => n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const store = { get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}} };
+
+function buildServices(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const sat = new Date(today); sat.setDate(today.getDate() + ((6 - today.getDay() + 7) % 7));
+  const out = [];
+  for (let w=0; w<CONFIG.WEEKS_AHEAD; w++) for (const m of CONFIG.WEEKEND) { const d = new Date(sat); d.setDate(sat.getDate()+w*7+m.d); out.push({date:ymd(d),t:m.t,label:m.label}); }
+  for (const s of CONFIG.SPECIAL) if (parseYmd(s.date) >= today) out.push({...s, special:true});
+  const seen = new Set();
+  return out.filter(s => { const k=s.date+s.t; if(seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a,b)=>(a.date+a.t).localeCompare(b.date+b.t))
+    .map(s => ({...s, id:`${s.date}_${s.t.replace(":","")}`, name:`${fmtDate(s.date)} · ${fmtTime(s.t)}`}));
+}
+const SERVICES = buildServices(), svcById = Object.fromEntries(SERVICES.map(s=>[s.id,s]));
+
+/* ================= STATE ================= */
+let rows = {}, backend = null, canAdmin = false, myId = store.get("sjb-me") || ("b"+Math.random().toString(36).slice(2,10));
+store.set("sjb-me", myId);
+let selected = store.get("sjb-svc"); if (!svcById[selected]) selected = SERVICES[0]?.id;
+const slotId = (svc, spot) => `${svc}_${spot}`;
+const filledCount = svc => SPOTS.filter(p => rows[slotId(svc,p.id)]).length;
+const isMine = (id, r) => r && (r.uid===myId || (r.token && (store.get("sjb-tokens")||{})[id]===r.token));
+
+/* ================= BACKENDS ================= */
+const Local = { live:false, label:"Demo mode",
+  async start(cb){ cb(store.get("sjb-rows")||{}); },
+  async claim(id,rec){ const r=store.get("sjb-rows")||{}; if(r[id]) throw "taken"; r[id]=rec; store.set("sjb-rows",r); return r; },
+  async remove(id){ const r=store.get("sjb-rows")||{}; delete r[id]; store.set("sjb-rows",r); return r; } };
+const Sheet = { live:true, label:"Live",
+  async call(b){ const res = await fetch(CONFIG.SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b)}); return res.json(); },
+  async list(){ const j = await this.call({action:"list"}); const r={}; for(const x of j.rows||[]) r[x.slot]=x; return r; },
+  async start(cb){ cb(await this.list()); setInterval(async()=>{ try{ cb(await this.list()); }catch(e){} }, 30000); },
+  async claim(id,rec){ const j = await this.call({action:"claim",slot:id,...rec}); if(!j.ok) throw j.error||"error"; return this.list(); },
+  async remove(id,rec){ const j = await this.call({action:"remove",slot:id,token:rec.token}); if(!j.ok) throw j.error||"error"; return this.list(); } };
+const ClaudeDb = db => ({ live:true, label:"Live",
+  async start(cb){ const t = setTimeout(()=>status("Reconnecting",false), 10000);
+    db.collection("signups").onSnapshot(s => { if(!s.metadata.fromCache) clearTimeout(t); const r={}; for(const d of s.docs){ const v=d.data(); if(v&&v.name) r[d.id]=v; } cb(r); },
+      () => { clearTimeout(t); status("Offline",false); }); },
+  async claim(id,rec){ const ref = db.doc("signups/"+id); const l = await ref.acquire({holder:myId, ttlMs:5000});
+    if(!l.acquired) throw "taken"; const cur = await ref.get(); if(cur.exists && cur.data()?.name) throw "taken"; await ref.set(rec); },
+  async remove(id){ await db.doc("signups/"+id).delete(); } });
+
+function status(text, live){ const p=$("#status"); p.lastChild.textContent = text; p.classList.toggle("live", !!live); p.title = live ? "Sign-ups are shared with everyone" : "Sign-ups save only in this browser"; }
+function onRows(r){ rows = r || {}; renderAll(); }
+async function connect(){
+  if (CONFIG.SHEET_URL) backend = Sheet;
+  else if (typeof window.claude?.use === "function") { const db = await window.claude.use("db");
+    if (db) { backend = ClaudeDb(db); const u = await window.claude.use("user");
+      if (u) { try { const id = await u.id(); if(id) myId = id; canAdmin = !!(await u.canEdit()); } catch(e){} } } }
+  if (!backend) backend = Local;
+  status(backend.label, backend.live);
+  try { await backend.start(onRows); } catch(e){ backend = Local; status(Local.label,false); Local.start(onRows); }
+}
+
+/* ================= FLOOR PLAN ================= */
+function shell(){
+  let pews = ""; const secs = [[52,172],[228,422],[478,672],[728,848]];
+  for (let y=290; y<=530; y+=30) for (const [a,b] of secs) pews += `<rect x="${a}" y="${y}" width="${b-a}" height="12" rx="4"/>`;
+  for (let y=622; y<=682; y+=30) for (const [a,b] of [[60,300],[600,840]]) pews += `<rect x="${a}" y="${y}" width="${b-a}" height="12" rx="4"/>`;
+  return `<rect x="20" y="20" width="860" height="680" rx="22" fill="var(--floor)" stroke="var(--line)" stroke-width="3"/>
+  <rect x="34" y="34" width="230" height="130" rx="14" fill="var(--river2)"/><text x="149" y="104" text-anchor="middle" font-size="18" fill="var(--river)" font-family="Marcellus,serif">Choir</text>
+  <rect x="636" y="34" width="230" height="130" rx="14" fill="var(--river2)"/><text x="751" y="142" text-anchor="middle" font-size="18" fill="var(--river)" font-family="Marcellus,serif">Baptismal font</text>
+  <circle cx="751" cy="90" r="24" fill="none" stroke="var(--river)" stroke-width="3"/>
+  <rect x="300" y="34" width="300" height="146" rx="12" fill="var(--river2)" stroke="var(--river)" stroke-width="2"/>
+  <text x="450" y="60" text-anchor="middle" font-size="16" fill="var(--river)" font-family="Marcellus,serif">Altar</text>
+  <rect x="405" y="104" width="90" height="38" rx="5" fill="var(--panel)" stroke="var(--river)" stroke-width="2"/><path d="M450 110 V136 M440 120 H460" stroke="var(--gold)" stroke-width="3"/>
+  <g fill="var(--pew)">${pews}</g>
+  <g font-size="13" fill="var(--muted)" text-anchor="middle" font-family="Source Sans 3,sans-serif">
+   <text transform="translate(200 560) rotate(-90)">Aisle</text><text transform="translate(450 560) rotate(-90)">Center aisle</text><text transform="translate(700 560) rotate(-90)">Aisle</text>
+   <text x="450" y="692">Back of church</text></g>
+  <line x1="34" y1="596" x2="866" y2="596" stroke="var(--line)" stroke-width="3"/>`;
+}
+const fill = k => k==="body" ? "var(--gold)" : "var(--wine)";
+
+// Schedule view: ministers at their stations; open spots dashed with "+"
+const plan = $("#planSvg");
+function drawPlan(){
+  const clergy = CLERGY.map(c => `<g transform="translate(${c.d[0]} ${c.d[1]})"><circle r="13" fill="var(--river)"/><text text-anchor="middle" dy="4" font-size="11" font-weight="700" fill="#fff">${c.id}</text></g>`).join("");
+  const spots = SPOTS.map(s => { const id = slotId(selected, s.id), r = rows[id];
+    const body = r ? `<circle r="17" fill="${fill(s.k)}" stroke="var(--panel)" stroke-width="3"/><text text-anchor="middle" dy="4.5" font-size="12" font-weight="700" fill="#fff">${esc(initials(r.name))}</text>`
+                   : `<circle r="17" fill="var(--panel)" stroke="${fill(s.k)}" stroke-width="2.5" stroke-dasharray="4 3"><animate attributeName="r" values="16;18;16" dur="2.4s" repeatCount="indefinite"/></circle><text text-anchor="middle" dy="5" font-size="14" font-weight="700" fill="${fill(s.k)}">${s.n}</text>`;
+    return `<g class="pm" data-id="${s.id}" transform="translate(${s.d[0]} ${s.d[1]})" tabindex="0" role="button" style="cursor:pointer" aria-label="${esc(`${SIDES[s.side]} #${s.n}, ${s.carries}: ${r ? r.name : "open"}`)}"><circle r="26" fill="transparent"/>${body}</g>`; }).join("");
+  plan.innerHTML = shell() + clergy + spots;
+  plan.querySelectorAll(".pm").forEach(g => { const go = () => openSheet(g.dataset.id);
+    g.addEventListener("click", go); g.addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
+    g.addEventListener("mouseenter", () => hover(g.dataset.id)); g.addEventListener("mouseleave", () => hover(null)); });
+}
+function hover(id){ document.querySelectorAll("#spots .spot").forEach(b => b.classList.toggle("hl", b.dataset.id===id)); }
+
+// How-it-works view: animated
+const how = $("#howSvg");
+function drawHow(){
+  const d = pts => "M" + pts.map(p => p.join(" ")).join(" L");
+  const len = pts => pts ? pts.slice(1).reduce((a,p,i) => a + Math.abs(p[0]-pts[i][0]) + Math.abs(p[1]-pts[i][1]), 0) : 0;
+  const DUR = 11;
+  const flows = FLOWS.map((f,i) => {
+    const full = [...f.up, ...(f.cross ? f.cross.slice(1) : []), ...f.back.slice(1)];
+    const L = len(full), t1 = (len(f.up)/L).toFixed(3), t2 = ((len(f.up)+len(f.cross))/L).toFixed(3);
+    const colours = f.cross ? `values="#7d8f96;#b0861a;#7a1f2b" keyTimes="0;${t1};${t2}"` : `values="#7d8f96;#b0861a" keyTimes="0;${t1}"`;
+    return `<path d="${d(f.up)}" stroke="var(--river)"/>` +
+      (f.cross ? `<path class="cross" d="${d(f.cross)}" stroke="var(--wine)" stroke-width="4" marker-end="url(#arr)"/>` : "") +
+      `<path d="${d(f.back)}" stroke="var(--muted)" stroke-dasharray="6 6"/><path id="ff${i}" d="${d(full)}" stroke="none"/>` +
+      [0,1,2].map(k => { const b = `${(k*DUR/3 + i*.5).toFixed(2)}s`;
+        return `<circle r="6.5" fill="#7d8f96" stroke="var(--panel)" stroke-width="1.5" opacity="0"><set attributeName="opacity" to="1" begin="${b}"/>` +
+          `<animateMotion dur="${DUR}s" begin="${b}" repeatCount="indefinite" calcMode="linear"><mpath href="#ff${i}"/></animateMotion>` +
+          `<animate attributeName="fill" ${colours} calcMode="discrete" dur="${DUR}s" begin="${b}" repeatCount="indefinite"/></circle>`; }).join(""); }).join("");
+  const defs = `<defs><marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--wine)"/></marker></defs>`;
+  const mk = (p, f) => `<g class="m" data-id="${p.id}"><circle r="14" fill="${f}" stroke="var(--panel)" stroke-width="2"/><text text-anchor="middle" dy="4" fill="#fff">${p.id}</text></g>`;
+  how.innerHTML = defs + shell() + `<g id="flows">${flows}</g>` + CLERGY.map(c=>mk(c,"var(--river)")).join("") + SPOTS.map(s=>mk(s,fill(s.k))).join("");
+  $("#legend").innerHTML = SPOTS.map(s => `<div class="spot"><span class="num" style="background:${fill(s.k)}">${s.id}</span><span><span class="r">${s.carries}</span><span class="w">${esc(s.go)}</span></span><span></span></div>`).join("") +
+    `<div class="spot"><span class="num" style="background:var(--river);font-size:13px">P·D</span><span><span class="r">Precious Body</span><span class="w">Priest and deacon, head of the center aisle</span></span><span></span></div>`;
+}
+let step = 3, playT = null;
+function setStep(n){ step = n;
+  document.querySelectorAll("[data-step]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.step===n)));
+  $("#stepT").textContent = STEPS[n];
+  const all = [...SPOTS, ...CLERGY];
+  how.querySelectorAll(".m").forEach(g => { const p = all.find(x=>x.id===g.dataset.id), [x,y] = n===1 ? p.g : p.d; g.style.transform = `translate(${x}px,${y}px)`; });
+  $("#flows").style.opacity = n===3 ? 1 : 0; }
+document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { clearTimeout(playT); setStep(+b.dataset.step); }));
+$("#play").addEventListener("click", () => { clearTimeout(playT); setStep(1); playT = setTimeout(()=>{ setStep(2); playT = setTimeout(()=>setStep(3), 2600); }, 2600); });
+
+/* ================= SCHEDULE ================= */
+const ring = (n,t,on) => { const c = 2*Math.PI*14, f = n/t;
+  return `<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="${on?"rgb(255 255 255/.25)":"var(--river2)"}" stroke-width="4"/><circle cx="17" cy="17" r="14" fill="none" stroke="${on?"#fff":f===1?"var(--river)":"var(--gold)"}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 17 17)"/><text x="17" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">${n}</text></svg>`; };
+function renderStrip(){
+  $("#strip").innerHTML = SERVICES.map(s => { const n = filledCount(s.id), on = s.id===selected;
+    return `<button class="chip ${s.special?"special":""}" data-svc="${s.id}" aria-pressed="${on}" aria-label="${esc(s.label+", "+s.name+", "+n+" of 10 filled")}"><span class="d">${fmtDate(s.date,{weekday:"short"})} · ${fmtDate(s.date,{month:"short"})}</span><span class="n">${parseYmd(s.date).getDate()}</span><span class="t">${fmtTime(s.t)}</span>${ring(n,SPOTS.length,on)}</button>`; }).join("");
+  $("#strip").querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => selectSvc(b.dataset.svc)));
+}
+function renderHead(){
+  const s = svcById[selected], n = filledCount(selected), open = SPOTS.length - n;
+  $("#mLabel").textContent = s.label; $("#mTitle").textContent = fmtDate(s.date,{weekday:"long",month:"long",day:"numeric"}) + " · " + fmtTime(s.t);
+  $("#mBar").style.width = (n/SPOTS.length*100) + "%";
+  $("#mCount").textContent = open ? `${n} of ${SPOTS.length} filled · ${open} open` : "Fully staffed — thank you!";
+}
+function renderSpots(){
+  $("#spots").innerHTML = ["C","B"].map(side => `<div class="ch ${side==="B"?"b2":""}"><span>${SIDES[side]}</span><small>${SPOTS.filter(p=>p.side===side&&rows[slotId(selected,p.id)]).length} of 5 filled</small></div><div class="cb">` + SPOTS.filter(s=>s.side===side).map(s => {
+    const id = slotId(selected, s.id), r = rows[id], mine = isMine(id, r);
+    return `<button class="spot" data-id="${s.id}"><span class="num ${r?"":"open"}" style="${r?`background:${fill(s.k)}`:`color:${fill(s.k)}`}">${s.n}</span>
+      <span><span class="r">${s.carries}</span><span class="w">${esc(s.go)}</span></span>
+      ${r ? `<span class="who">${esc(r.name)}${mine?'<span class="mine">You</span>':""}</span>` : `<span class="go">Sign up</span>`}</button>`; }).join("") + `</div>`).join("");
+  $("#spots").querySelectorAll(".spot").forEach(b => { b.addEventListener("click", () => openSheet(b.dataset.id)); });
+}
+function renderPicker(){ $("#svc").innerHTML = SERVICES.map(s => `<option value="${s.id}" ${s.id===selected?"selected":""}>${esc(s.name)} — ${esc(s.label)}</option>`).join(""); }
+function selectSvc(id){ selected = id; store.set("sjb-svc", id); $("#svc").value = id; renderAll();
+  document.querySelector(`.chip[data-svc="${id}"]`)?.scrollIntoView({behavior:"smooth", inline:"nearest", block:"nearest"}); }
+$("#svc").addEventListener("change", e => selectSvc(e.target.value));
+
+/* ================= SIGN-UP SHEET ================= */
+let sheetFor = null;
+function openSheet(spotId){
+  const s = SPOTS.find(x=>x.id===spotId), svc = svcById[selected], id = slotId(selected, spotId), r = rows[id], mine = isMine(id, r);
+  sheetFor = id;
+  const head = `<div class="grab"></div><div class="meta"><span class="tag ${s.k}">${s.carries}</span><span>${esc(svc.label)} · ${esc(svc.name)}</span></div>
+    <h2 id="shT">${SIDES[s.side]} · #${s.n}</h2><p class="muted" style="margin:0">${esc(s.go)}</p>`;
+  let body;
+  if (!r) body = `<form id="shF"><label>Your name<input name="name" required maxlength="60" autocomplete="name" value="${esc(store.get("sjb-name")||"")}"></label>
+      <label>Phone or email <span style="font-weight:400">(optional, for the coordinator)</span><input name="contact" maxlength="80" value="${esc(store.get("sjb-contact")||"")}"></label>
+      <p class="err" id="shE"></p><div class="row"><button type="button" class="btn soft" data-close>Cancel</button><button class="btn">Claim this spot</button></div></form>`;
+  else body = `<div style="margin-top:18px;display:flex;align-items:center;gap:12px"><span class="num" style="background:${fill(s.k)}">${esc(initials(r.name))}</span><div><b>${esc(r.name)}</b>${mine?' <span class="mine" style="display:inline">· You</span>':""}<div class="small muted">${mine||canAdmin?esc(r.contact||""):"This spot is taken"}</div></div></div>
+      <p class="err" id="shE"></p><div class="row">${mine||canAdmin?`<button class="btn danger" id="shRm">Remove sign-up</button>`:""}<button class="btn soft" data-close>Close</button></div>`;
+  $("#sheet").innerHTML = head + body;
+  $("#scrim").classList.add("on");
+  $("#sheet").querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeSheet));
+  $("#shF")?.addEventListener("submit", e => { e.preventDefault(); claim(id, e.target, s, svc); });
+  $("#shRm")?.addEventListener("click", e => removeIt(id, e.target));
+  setTimeout(() => ($("#shF input") || $("#sheet button"))?.focus(), 50);
+}
+function closeSheet(){ $("#scrim").classList.remove("on"); sheetFor = null; }
+$("#scrim").addEventListener("click", e => { if (e.target.id==="scrim") closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key==="Escape" && sheetFor) closeSheet(); });
+let toastT; function toast(msg){ const t=$("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("on"), 3200); }
+
+async function claim(id, form, s, svc){
+  const name = form.name.value.trim(), contact = form.contact.value.trim(); if(!name) return;
+  store.set("sjb-name", name); store.set("sjb-contact", contact);
+  const token = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const rec = {name, contact, svc:svc.id, spot:s.id, date:svc.date, time:svc.t, at:new Date().toISOString(), uid:myId, token};
+  form.querySelectorAll("button,input").forEach(x => x.disabled = true);
+  try { const r = await backend.claim(id, rec);
+    const t = store.get("sjb-tokens")||{}; t[id] = token; store.set("sjb-tokens", t);
+    if (r) onRows(r); else { rows[id] = rec; renderAll(); }
+    closeSheet(); toast(`You're serving ${svc.name} · ${SIDES[s.side]} #${s.n}`);
+  } catch(e) { form.querySelectorAll("button,input").forEach(x => x.disabled = false);
+    $("#shE").textContent = e==="taken" ? "Someone just took this spot — please pick another." : "Couldn't save just now. Please try again."; }
+}
+async function removeIt(id, btn){
+  if (!btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = "Tap again to remove"; return; }
+  btn.disabled = true;
+  try { const r = await backend.remove(id, rows[id]||{}); if (r) onRows(r); else { delete rows[id]; renderAll(); } closeSheet(); toast("Sign-up removed"); }
+  catch(e){ btn.disabled = false; $("#shE").textContent = "Couldn't remove — please ask the coordinator."; }
+}
+
+/* ================= ROSTER ================= */
+let rFilter = "all";
+function rosterRows(){ const q = $("#q").value.trim().toLowerCase(), out = [];
+  for (const s of SERVICES) for (const p of SPOTS) { const r = rows[slotId(s.id,p.id)];
+    if (rFilter==="all" ? !r : r) continue; if (q && !(r && r.name.toLowerCase().includes(q))) continue; out.push({s,p,r}); }
+  return out; }
+function renderRoster(){
+  const all = SERVICES.flatMap(s => SPOTS.map(p => rows[slotId(s.id,p.id)])), filled = all.filter(Boolean).length;
+  const people = new Set(all.filter(Boolean).map(r => r.name.trim().toLowerCase())).size;
+  const full = SERVICES.filter(s => filledCount(s.id)===SPOTS.length).length;
+  $("#stats").innerHTML = [[filled,"spots filled"],[all.length-filled,"spots open"],[people,"ministers serving"],[`${full}/${SERVICES.length}`,"Masses fully staffed"]]
+    .map(([b,t]) => `<div class="card stat"><b>${b}</b><span>${t}</span></div>`).join("");
+  $("#cov").innerHTML = SERVICES.map(s => { const n = filledCount(s.id);
+    return `<button data-svc="${s.id}"><span><b style="font-weight:600">${esc(fmtDate(s.date))}</b><span class="small muted" style="display:block">${fmtTime(s.t)} · ${esc(s.label)}</span></span><span class="track"><i class="${n===SPOTS.length?"full":""}" style="width:${n/SPOTS.length*100}%"></i></span><span class="small" style="text-align:right">${n}/${SPOTS.length}</span></button>`; }).join("");
+  $("#cov").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { selectSvc(b.dataset.svc); location.hash = "schedule"; }));
+  renderTable();
+}
+function renderTable(){
+  const list = rosterRows().slice(0, 400);
+  $("#repN").textContent = `${list.length} ${rFilter==="all"?"sign-ups":"open spots"}`;
+  $("#repT tbody").innerHTML = list.length ? list.map(({s,p,r}) => `<tr><td style="white-space:nowrap">${esc(s.name)}</td><td>${SIDES[p.side]} #${p.n}</td><td><span class="tag ${p.k}">${p.carries}</span></td><td>${r?`<b style="font-weight:600">${esc(r.name)}</b>`:'<span class="muted">Open</span>'}</td><td>${r?esc(r.contact||""):""}</td><td>${r&&(canAdmin||isMine(slotId(s.id,p.id),r))?`<button class="btn danger x" data-rm="${slotId(s.id,p.id)}">Remove</button>`:""}</td></tr>`).join("")
+    : `<tr><td colspan="6" class="muted" style="padding:24px 10px">${rFilter==="all"?"No sign-ups yet — they'll appear here as people claim spots.":"Every spot is filled."}</td></tr>`;
+  $("#repT").querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => removeIt(b.dataset.rm, b)));
+}
+$("#q").addEventListener("input", renderTable);
+document.querySelectorAll("[data-f]").forEach(b => b.addEventListener("click", () => { rFilter = b.dataset.f; document.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", String(x===b))); renderTable(); }));
+$("#copy").addEventListener("click", async () => {
+  const q = v => `"${String(v??"").replace(/"/g,'""')}"`, lines = [["Date","Mass","Side","Spot","Carries","Minister","Contact","Signed up"].join(",")];
+  for (const s of SERVICES) for (const p of SPOTS) { const r = rows[slotId(s.id,p.id)]; lines.push([s.date, fmtTime(s.t), SIDES[p.side], p.n, p.carries, r?.name||"OPEN", r?.contact||"", r?.at||""].map(q).join(",")); }
+  try { await navigator.clipboard.writeText(lines.join("\n")); $("#copied").textContent = "Copied — paste into Excel or Google Sheets."; }
+  catch(e){ $("#copied").textContent = "Copy was blocked by the browser."; } });
+
+/* ================= ROUTING & START ================= */
+function route(){ const v = ["schedule","how","roster"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "schedule";
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id==="v-"+v));
+  document.querySelectorAll(".tabs a").forEach(a => a.dataset.v===v ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current")); }
+window.addEventListener("hashchange", route);
+function renderAll(){ renderStrip(); renderHead(); drawPlan(); renderSpots(); renderRoster(); }
+drawHow(); setStep(3); renderPicker(); route(); renderAll(); connect();
+}
+</script>
+</body>
+</html>
