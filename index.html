@@ -328,7 +328,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <script>
 {
 /* ================= CONFIG — edit these ================= */
-const BUILD = "2026-12-07-184425";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
+const BUILD = "2026-12-07-184631";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
 const CONFIG = {
   SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
   DEMO_DEFAULT: true,   // show test data until someone turns it off; set to false once real sign-ups start
@@ -459,16 +459,16 @@ function shell(){
   for (let y=290; y<=530; y+=30) for (const [a,b] of secs) pews += `<rect x="${a}" y="${y}" width="${b-a}" height="12" rx="4"/>`;
   for (let y=622; y<=682; y+=30) for (const [a,b] of [[60,300],[600,840]]) pews += `<rect x="${a}" y="${y}" width="${b-a}" height="12" rx="4"/>`;
   return `<rect x="20" y="20" width="860" height="680" rx="22" fill="var(--floor)" stroke="var(--line)" stroke-width="3"/>
-  <rect x="34" y="34" width="230" height="130" rx="14" fill="var(--river2)"/><text x="149" y="104" text-anchor="middle" font-size="18" fill="var(--river)" font-family="Marcellus,serif">Choir</text>
-  <rect x="636" y="34" width="230" height="130" rx="14" fill="var(--river2)"/><text x="751" y="142" text-anchor="middle" font-size="18" fill="var(--river)" font-family="Marcellus,serif">Baptismal font</text>
-  <circle cx="751" cy="90" r="24" fill="none" stroke="var(--river)" stroke-width="3"/>
+  <rect x="34" y="34" width="230" height="130" rx="14" fill="var(--river2)"/><text x="149" y="110" text-anchor="middle" font-size="28" fill="var(--river)" font-family="Marcellus,serif">Choir</text>
+  <rect x="636" y="34" width="230" height="130" rx="14" fill="var(--river2)"/><text x="751" y="148" text-anchor="middle" font-size="25" fill="var(--river)" font-family="Marcellus,serif">Baptismal font</text>
+  <circle cx="751" cy="80" r="22" fill="none" stroke="var(--river)" stroke-width="3"/>
   <rect x="300" y="34" width="300" height="146" rx="12" fill="var(--river2)" stroke="var(--river)" stroke-width="2"/>
-  <text x="450" y="60" text-anchor="middle" font-size="16" fill="var(--river)" font-family="Marcellus,serif">Altar</text>
+  <text x="450" y="78" text-anchor="middle" font-size="27" fill="var(--river)" font-family="Marcellus,serif">Altar</text>
   <rect x="405" y="104" width="90" height="38" rx="5" fill="var(--panel)" stroke="var(--river)" stroke-width="2"/><path d="M450 110 V136 M440 120 H460" stroke="var(--gold)" stroke-width="3"/>
   <g fill="var(--pew)">${pews}</g>
-  <g font-size="13" fill="var(--muted)" text-anchor="middle" font-family="Source Sans 3,sans-serif">
+  <g font-size="17" fill="var(--muted)" text-anchor="middle" font-family="Source Sans 3,sans-serif">
    <text transform="translate(200 560) rotate(-90)">Aisle</text><text transform="translate(450 560) rotate(-90)">Center aisle</text><text transform="translate(700 560) rotate(-90)">Aisle</text>
-   <text x="450" y="692">Back of church</text></g>
+   <text x="450" y="694">Back of church</text></g>
   <line x1="34" y1="596" x2="866" y2="596" stroke="var(--line)" stroke-width="3"/>`;
 }
 const fill = k => k==="body" ? "var(--gold)" : "var(--wine)";
@@ -531,18 +531,19 @@ function setStep(n){ step = n;
   $("#flows").style.opacity = n===3 ? 1 : 0; }
 document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { clearTimeout(playT); setStep(+b.dataset.step); progress(+b.dataset.step); }));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const P1 = 3200, P2 = 3000;
+const PH = 3000;   // each step gets an equal third of the bar: step 2 at 33%, step 3 at 66%
 const NAMES = {1:"Gather", 2:"Stations", 3:"Communion"};
 // progress("play") animates 0→100% across the walkthrough; progress(n) shows step n of 3. The bar is always shown.
 function progress(m){ const f = $("#pfill");
   f.style.transition = "none";
-  if (m === "play") { f.style.width = "0"; void f.offsetWidth; f.style.transition = `width ${(P1+P2)/1000}s linear`; f.style.width = "100%"; $("#plabel").textContent = "Playing · Step 1 of 3 · Gather"; }
+  if (m === "play") { f.style.width = "0"; void f.offsetWidth; f.style.transition = `width ${3*PH/1000}s linear`; f.style.width = "100%"; $("#plabel").textContent = "Playing · Step 1 of 3 · Gather"; }
   else { f.style.width = (m/3*100) + "%"; $("#plabel").textContent = `Step ${m} of 3 · ${NAMES[m]}`; } }
 function playAll(){ clearTimeout(playT);
   if (reduced) { setStep(3); progress(3); return; }
   setStep(1); progress("play");
   playT = setTimeout(()=>{ setStep(2); $("#plabel").textContent = "Playing · Step 2 of 3 · Stations";
-    playT = setTimeout(()=>{ setStep(3); progress(3); }, P2); }, P1); }
+    playT = setTimeout(()=>{ setStep(3); $("#plabel").textContent = "Playing · Step 3 of 3 · Communion";
+      playT = setTimeout(()=>{ $("#plabel").textContent = "Step 3 of 3 · Communion"; }, PH); }, PH); }, PH); }
 $("#play").addEventListener("click", playAll);
 
 /* ================= SCHEDULE ================= */
