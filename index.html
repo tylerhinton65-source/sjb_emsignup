@@ -138,15 +138,6 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
       <div class="hint"><span><i style="border:2px dashed var(--muted)"></i>Open — tap to sign up</span><span><i style="background:var(--gold)"></i>Precious Body</span><span><i style="background:var(--wine)"></i>Precious Blood</span></div></div></div>
     <div class="card spots h" id="spots"></div>
   </div>
-  <div class="exports">
-    <h2 class="exh">All sign-ups</h2>
-    <p class="muted" style="margin:4px 0 14px">Search by name, list open spots, or copy everything into Excel or Google Sheets.</p>
-      <div class="tools" style="margin-top:0"><input id="q" type="search" placeholder="Search a name…" aria-label="Search by minister name">
-        <div class="seg" role="group" aria-label="Filter"><button data-f="all" aria-pressed="true">Signed up</button><button data-f="open">Open spots</button></div>
-        <button class="btn soft" id="copy">Copy CSV</button></div>
-      <p class="small muted" id="copied" aria-live="polite" style="margin:0 0 6px"></p>
-      <div class="card h"><div class="ch b2"><span>Who's serving</span><small id="repN"></small></div><div style="padding:4px 10px;overflow-x:auto"><table class="stack" id="repT"><thead><tr><th>Mass</th><th>Spot</th><th>Carries</th><th>Minister</th><th>Contact</th><th></th></tr></thead><tbody></tbody></table></div></div>
-  </div>
 </section>
 
 <style>
@@ -210,44 +201,64 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 .x{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
 </style>
 <style>
-/* Current Mass: built for an iPad in the sacristy (landscape and portrait), works on phones and desktop */
-.nowtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 20px;align-items:center;margin-bottom:18px}
-.nowtop h1{font-size:clamp(28px,3.6vw,44px)}
-.nwhen{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-weight:700;font-size:18px;color:var(--band);background:var(--river2);padding:6px 14px;border-radius:99px}
-.nwhen.started{background:var(--bandG);color:#fff}
-.nstat{text-align:center;background:var(--bandW);color:#fff;border-radius:16px;padding:12px 18px;min-width:120px}
-.nstat b{display:block;font-family:Marcellus,serif;font-weight:400;font-size:38px;line-height:1}.nstat span{font-size:14px;font-weight:600}
-.nstat.full{background:var(--band)}
-.nowgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
-.nowlist{display:grid;gap:16px}
-.nrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line)}
-.nrow:last-child{border-bottom:0}
-.nrow .num{width:44px;height:44px;font-size:18px}
-.nrow .role{font-size:15px;color:var(--muted);font-weight:600;line-height:1.25}.nrow .nm{display:block;font-size:22px;font-weight:700;color:var(--ink);line-height:1.2}
-.nrow .open{display:block;font-size:20px;font-weight:700;color:var(--wine)}
-.nrow .fillit{min-height:44px;padding:0 16px;border-radius:99px;border:0;background:var(--bandW);color:#fff;font-weight:700;font-size:16px}
-.nback{min-height:52px;font-size:17px}
-@media(max-width:1023px){.nowgrid{grid-template-columns:minmax(0,1fr)}.nowlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.nowlist{grid-template-columns:minmax(0,1fr)}.nowtop{grid-template-columns:minmax(0,1fr) auto}.nback{grid-column:1/-1;justify-self:start}.nrow .nm{font-size:20px}}
+/* Serving now: a lineup board for the sacristy iPad (landscape + portrait), phones and desktop.
+   Deliberately unlike Sign up: blue banner, solid name tiles, no dashed spots, map secondary. */
+#v-now{--tile:light-dark(#ffffff,#10222b)}
+.nbanner{background:var(--band);color:#fff;box-shadow:0 0 0 100vmax var(--band);clip-path:inset(0 -100vmax);margin:calc(-1*clamp(16px,3vw,32px)) 0 24px;padding:clamp(18px,3vw,30px) 0 clamp(20px,3vw,30px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 24px;align-items:center}
+.nbanner .nback{background:rgb(255 255 255/.14);color:#fff;border:2px solid rgb(255 255 255/.35);min-height:52px;font-size:17px;padding:0 18px;border-radius:14px;text-decoration:none;display:inline-flex;align-items:center;font-weight:700}
+.nbanner .eyebrow{font-size:16px;font-weight:700;opacity:.85;display:flex;align-items:center;gap:8px}.nbanner .eyebrow i{width:10px;height:10px;border-radius:50%;background:#5be3a1;box-shadow:0 0 0 4px rgb(91 227 161/.3)}
+.nbanner h1{font-size:clamp(30px,4vw,48px);margin:4px 0 10px}
+.nwhen{display:inline-flex;font-weight:700;font-size:18px;background:#fff;color:var(--band);padding:7px 16px;border-radius:99px}
+.nwhen.started{background:var(--gold);color:#fff}
+.nstat{text-align:center;background:rgb(255 255 255/.12);border:2px solid rgb(255 255 255/.3);border-radius:18px;padding:14px 20px;min-width:140px}
+.nstat b{display:block;font-family:Marcellus,serif;font-weight:400;font-size:44px;line-height:1}.nstat span{font-size:15px;font-weight:600;opacity:.9}
+.nstat.gap{background:var(--bandW);border-color:var(--bandW)}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.bcol h2{font-size:24px;color:var(--band);margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bcol h2 small{font:600 15px "Source Sans 3",sans-serif;color:var(--muted)}
+.tiles{display:grid;gap:12px}
+.tile{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:stretch;background:var(--tile);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);min-height:96px}
+.tile .tn{display:grid;place-items:center;color:#fff;font-family:Marcellus,serif;font-size:34px}
+.tile .tb{padding:14px 18px;display:grid;align-content:center;gap:2px}
+.tile .rl{font-size:14px;font-weight:700;display:flex;gap:8px;align-items:center}
+.tile .rl .dot{width:10px;height:10px;border-radius:50%}
+.tile .who{font-size:clamp(22px,2.4vw,28px);font-weight:700;line-height:1.15;color:var(--ink)}
+.tile .wh{font-size:14px;color:var(--muted);line-height:1.3}
+.tile.open{border:2px dashed var(--wine);box-shadow:none;background:light-dark(#fdf5f6,#2a1418)}
+.tile.open .tn{background:transparent!important;color:var(--wine)}
+.tile.open .who{color:var(--wine)}
+.tile .fillit{align-self:center;margin-right:16px;min-height:48px;padding:0 20px;border-radius:99px;border:0;background:var(--bandW);color:#fff;font-weight:700;font-size:17px}
+.clergy{margin:22px 0 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:16px;color:var(--muted)}
+.clergy b{color:var(--ink)}
+.minimap{margin:26px auto 0;max-width:760px}
+@media(max-width:820px){.board{gap:16px}.tile{grid-template-columns:60px minmax(0,1fr) auto;min-height:88px}.tile .tn{font-size:28px}}
+@media(max-width:700px){.board{grid-template-columns:minmax(0,1fr)}.nbanner{grid-template-columns:minmax(0,1fr) auto}.nbanner .nback{grid-column:1/-1;justify-self:start}.nstat{min-width:0;padding:10px 14px}.nstat b{font-size:34px}}
 </style>
 <section class="view" id="v-roster">
   <h1 style="font-size:clamp(26px,3.4vw,38px)">Roster</h1>
   <a class="nowbtn" id="nowBtn" href="#now"></a>
   <div class="stats" id="stats"></div>
   <div class="card h"><div class="ch"><span>Coverage</span><small>Tap a Mass to see who's serving</small></div><div class="cov" id="cov"></div></div>
+  <div class="exports">
+    <h2 class="exh">All sign-ups</h2>
+    <p class="muted" style="margin:4px 0 14px">Search by name, list open spots, or copy everything into Excel or Google Sheets.</p>
+      <div class="tools" style="margin-top:0"><input id="q" type="search" placeholder="Search a name…" aria-label="Search by minister name">
+        <div class="seg" role="group" aria-label="Filter"><button data-f="all" aria-pressed="true">Signed up</button><button data-f="open">Open spots</button></div>
+        <button class="btn soft" id="copy">Copy CSV</button></div>
+      <p class="small muted" id="copied" aria-live="polite" style="margin:0 0 6px"></p>
+      <div class="card h"><div class="ch b2"><span>Who's serving</span><small id="repN"></small></div><div style="padding:4px 10px;overflow-x:auto"><table class="stack" id="repT"><thead><tr><th>Mass</th><th>Spot</th><th>Carries</th><th>Minister</th><th>Contact</th><th></th></tr></thead><tbody></tbody></table></div></div>
+  </div>
 </section>
 
 <section class="view" id="v-now">
-  <div class="nowtop">
-    <a class="btn soft nback" href="#roster" style="display:inline-flex;align-items:center;text-decoration:none">‹ Roster</a>
-    <div><div class="muted" id="nLabel" style="font-weight:600"></div><span class="small muted" style="display:block;margin-bottom:2px">Who's serving at the current Mass</span><h1 id="nTitle"></h1><span class="nwhen" id="nWhen"></span></div>
+  <div class="nbanner">
+    <a class="nback" href="#roster">‹ Roster</a>
+    <div><div class="eyebrow"><i></i>Serving now · <span id="nLabel"></span></div><h1 id="nTitle"></h1><span class="nwhen" id="nWhen"></span></div>
     <div class="nstat" id="nStat"></div>
   </div>
-  <div class="nowgrid">
-    <div class="card h"><div class="ch"><span>Where everyone stands</span><small>Initials show who is at each spot</small></div><div class="cb"><svg id="nowSvg" viewBox="0 0 900 720" role="img" aria-label="Floor plan with this Mass's ministers"></svg></div></div>
-    <div class="nowlist" id="nowList"></div>
-  </div>
-  <p class="small muted" style="margin-top:16px">Switches to the next Mass 30 minutes after each one starts, and updates on its own as people sign up.</p>
+  <div class="board" id="board"></div>
+  <p class="clergy"><span class="tag" style="background:var(--band)">P · D</span><span><b>Priest and deacon</b> give the Precious Body at the head of the center aisle.</span></p>
+  <div class="card h minimap"><div class="ch"><span>Where everyone stands</span><small>Initials show who is at each spot</small></div><div class="cb"><svg id="nowSvg" viewBox="0 0 900 720" role="img" aria-label="Floor plan with this Mass's ministers"></svg></div></div>
+  <p class="small muted" style="margin-top:16px;text-align:center">Switches to the next Mass 30 minutes after each one starts, and updates on its own as people sign up.</p>
 </section>
 
 </main>
@@ -292,7 +303,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <script>
 {
 /* ================= CONFIG — edit these ================= */
-const BUILD = "2026-12-07-180158";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
+const BUILD = "2026-12-07-180441";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
 const CONFIG = {
   SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
   WEEKS_AHEAD: 26,   // about six months of weekends
@@ -640,24 +651,24 @@ const liveIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 function renderNowBtn(){ const s = currentSvc(), b = $("#nowBtn");
   if (!s) { b.style.display = "none"; return; } b.style.display = "";
   const n = filledCount(s.id);
-  b.innerHTML = `<span class="live">${liveIcon}</span><span class="k"><i></i>Current Mass · ${esc(whenText(s))}</span><b>${esc(s.label)} · ${esc(fmtDate(s.date,{weekday:"short",month:"short",day:"numeric"}))} · ${fmtTime(s.t)}</b><span class="go">See who's serving ›</span>`;
+  b.innerHTML = `<span class="live">${liveIcon}</span><span class="k"><i></i>Current Mass · ${esc(whenText(s))}</span><b>${esc(s.label)} · ${esc(fmtDate(s.date,{weekday:"short",month:"short",day:"numeric"}))} · ${fmtTime(s.t)}</b><span class="go">See who's serving now ›</span>`;
   b.setAttribute("aria-label", `Current Mass, ${s.label}, ${s.name}. ${n} of ${SPOTS.length} ministers. See who's serving.`); }
 let nowShown = null;
 function renderNow(){
   const s = currentSvc();
-  if (!s) { $("#nTitle").textContent = "No upcoming Masses"; $("#nowList").innerHTML = ""; return; }
+  if (!s) { $("#nTitle").textContent = "No upcoming Masses"; $("#board").innerHTML = ""; return; }
   nowShown = s.id;
   const n = filledCount(s.id), open = SPOTS.length - n, started = startMs(s) <= Date.now();
   $("#nLabel").textContent = s.label;
   $("#nTitle").textContent = fmtDate(s.date,{weekday:"long",month:"long",day:"numeric"}) + " · " + fmtTime(s.t);
   $("#nWhen").textContent = whenText(s); $("#nWhen").classList.toggle("started", started);
-  $("#nStat").className = "nstat" + (open ? "" : " full");
-  $("#nStat").innerHTML = open ? `<b>${open}</b><span>${open===1?"spot open":"spots open"}</span>` : `<b>${n}/${SPOTS.length}</b><span>All spots filled</span>`;
-  $("#nowSvg").innerHTML = planMarkup(s.id);
-  $("#nowList").innerHTML = ["C","B"].map(side => `<div class="card h"><div class="ch ${side==="B"?"b2":""}"><span>${SIDES[side]}</span><small>${SPOTS.filter(p=>p.side===side&&rows[slotId(s.id,p.id)]).length} of 5</small></div>` +
+  $("#nStat").className = "nstat" + (open ? " gap" : "");
+  $("#nStat").innerHTML = open ? `<b>${open}</b><span>${open===1?"spot open":"spots open"}</span>` : `<b>${n}/${SPOTS.length}</b><span>All here</span>`;
+  $("#board").innerHTML = ["C","B"].map(side => `<div class="bcol"><h2>${SIDES[side]}<small>${SPOTS.filter(p=>p.side===side&&rows[slotId(s.id,p.id)]).length} of 5</small></h2><div class="tiles">` +
     SPOTS.filter(p=>p.side===side).map(p => { const r = rows[slotId(s.id,p.id)];
-      return `<div class="nrow"><span class="num" style="background:${fill(p.k)}">${p.n}</span><span><span class="role">${p.carries} · ${esc(p.go)}</span>${r ? `<span class="nm">${esc(r.name)}</span>` : `<span class="open">Open</span>`}</span>${r ? "" : `<button class="fillit" data-fill="${p.id}">Fill</button>`}</div>`; }).join("") + `</div>`).join("");
-  $("#nowList").querySelectorAll("[data-fill]").forEach(b => b.addEventListener("click", () => goSignUp(s.id, b.dataset.fill)));
+      return `<div class="tile ${r?"":"open"}"><span class="tn" style="background:${fill(p.k)}">${p.n}</span><span class="tb"><span class="rl" style="color:${fill(p.k)}"><span class="dot" style="background:${fill(p.k)}"></span>${p.carries}</span><span class="who">${r ? esc(r.name) : "Open"}</span><span class="wh">${esc(p.go)}</span></span>${r ? "<span></span>" : `<button class="fillit" data-fill="${p.id}">Fill</button>`}</div>`; }).join("") + `</div></div>`).join("");
+  $("#board").querySelectorAll("[data-fill]").forEach(b => b.addEventListener("click", () => goSignUp(s.id, b.dataset.fill)));
+  $("#nowSvg").innerHTML = planMarkup(s.id);
 }
 // keep the clock-driven parts fresh: countdown text, and the switch to the next Mass
 setInterval(() => { renderNowBtn(); if (onSchedule()) renderNow(); }, 30000);
