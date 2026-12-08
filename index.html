@@ -229,7 +229,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 .tile .fillit{align-self:center;margin-right:16px;min-height:48px;padding:0 20px;border-radius:99px;border:0;background:var(--bandW);color:#fff;font-weight:700;font-size:17px}
 .clergy{margin:22px 0 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:16px;color:var(--muted)}
 .clergy b{color:var(--ink)}
-.minimap{margin:26px auto 0;max-width:760px}
+.minimap{margin:0 auto 26px;max-width:760px}
 @media(max-width:820px){.board{gap:16px}.tile{grid-template-columns:60px minmax(0,1fr) auto;min-height:88px}.tile .tn{font-size:28px}}
 @media(max-width:700px){.board{grid-template-columns:minmax(0,1fr)}.nbanner{grid-template-columns:minmax(0,1fr) auto}.nbanner .nback{grid-column:1/-1;justify-self:start}.nstat{min-width:0;padding:10px 14px}.nstat b{font-size:34px}}
 </style>
@@ -255,9 +255,9 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
     <div><div class="eyebrow"><i></i>Serving now · <span id="nLabel"></span></div><h1 id="nTitle"></h1><span class="nwhen" id="nWhen"></span></div>
     <div class="nstat" id="nStat"></div>
   </div>
+  <div class="card h minimap"><div class="ch"><span>Where everyone stands</span><small>Initials show who is at each spot</small></div><div class="cb"><svg id="nowSvg" viewBox="0 0 900 720" role="img" aria-label="Floor plan with this Mass's ministers"></svg></div></div>
   <div class="board" id="board"></div>
   <p class="clergy"><span class="tag" style="background:var(--band)">P · D</span><span><b>Priest and deacon</b> give the Precious Body at the head of the center aisle.</span></p>
-  <div class="card h minimap"><div class="ch"><span>Where everyone stands</span><small>Initials show who is at each spot</small></div><div class="cb"><svg id="nowSvg" viewBox="0 0 900 720" role="img" aria-label="Floor plan with this Mass's ministers"></svg></div></div>
   <p class="small muted" style="margin-top:16px;text-align:center">Switches to the next Mass 30 minutes after each one starts, and updates on its own as people sign up.</p>
 </section>
 
@@ -303,7 +303,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <script>
 {
 /* ================= CONFIG — edit these ================= */
-const BUILD = "2026-12-07-180441";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
+const BUILD = "2026-12-07-180557";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
 const CONFIG = {
   SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
   WEEKS_AHEAD: 26,   // about six months of weekends
