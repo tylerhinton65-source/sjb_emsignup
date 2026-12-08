@@ -73,7 +73,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:11px 10p
   .tabs a{flex:1;flex-direction:column;gap:3px;font-size:14px;padding:8px 2px;min-height:64px;text-align:center;line-height:1.15;background:rgb(255 255 255/.1);color:#fff}
   .tabs a[aria-current=page]{background:#fff;color:var(--band)}.tabs a:hover{border-color:transparent}
   .tabs svg{width:26px;height:26px}
-  .brand b{font-size:21px}.brand span{display:none}.pill{font-size:13px} body{padding-bottom:100px}}
+  .brand b{font-size:21px}.brand span{display:none}.pill{font-size:13px} body{padding-bottom:100px}
+  .bar .in{padding-block:8px}.logo{width:44px;height:44px;border-radius:12px}}
 main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 .view{display:none}.view.on{display:block;animation:fade .35s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
@@ -149,7 +150,16 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 .pbar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;margin:14px 0 18px;font-size:16px;font-weight:700;color:var(--band)}
 .pbar b{height:12px;border-radius:6px;background:var(--river2);overflow:hidden}
 .pbar i{display:block;height:100%;width:0;background:var(--gold);border-radius:6px}
-@media(max-width:600px){.pbar{grid-template-columns:minmax(0,1fr);gap:6px}.howtop .seg{width:100%}.howtop .seg button{flex:1;padding:0 4px;white-space:nowrap;font-size:15px}}
+@media(max-width:600px){.pbar{grid-template-columns:minmax(0,1fr);gap:6px}.howtop .seg{width:100%}.howtop .seg button{flex:1;padding:0 4px;white-space:nowrap;font-size:15px}
+  /* Phones: fit title, steps, replay and the whole map on one screen */
+  #v-how{margin-top:-6px}
+  .howtop{gap:8px;margin-bottom:10px}.howtop h1{font-size:23px}
+  .playrow{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+  .replay{width:auto;flex:none;min-height:48px;padding:0 16px;font-size:16px;border-radius:99px;gap:7px}
+  .replay svg{width:20px;height:20px}.rp-x{display:none}
+  .playrow .pbar{flex:1;margin:0;font-size:14px;gap:5px}.pbar b{height:10px}
+  #v-how .plan .ch{padding:9px 14px}#stepT{font-size:15px}
+  #v-how .plan .cb{padding:6px}}
 .steptitle{font-weight:600;color:var(--river);margin:0 0 10px;min-height:1.5em}
 .m{transition:transform 1.3s cubic-bezier(.5,0,.25,1)}
 .m text{font-size:11px;font-weight:700;pointer-events:none}
@@ -166,8 +176,10 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
   <div class="howtop"><h1>How Communion is distributed</h1>
     <div class="seg" role="group" aria-label="Step">
       <button data-step="1">1 · Gather</button><button data-step="2">2 · Stations</button><button data-step="3">3 · Communion</button></div></div>
-  <button class="btn replay" id="play"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Replay the walkthrough</button>
+  <div class="playrow">
+  <button class="btn replay" id="play" aria-label="Replay the walkthrough"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Replay<span class="rp-x">&nbsp;the walkthrough</span></button>
   <div class="pbar" id="pbar"><span id="plabel" aria-live="polite"></span><b><i id="pfill"></i></b></div>
+  </div>
   <div class="grid">
     <div class="card plan h"><div class="ch"><span id="stepT"></span></div><div class="cb"><svg id="howSvg" viewBox="0 0 900 720" role="img" aria-label="Animated floor plan of ministers and congregation"></svg>
       <div class="hint"><span><i style="background:var(--gold)"></i>Precious Body</span><span><i style="background:var(--wine)"></i>Precious Blood</span><span><i style="background:var(--river)"></i>Priest / Deacon</span><span><i style="background:#7d8f96"></i>Coming up</span><span><i style="background:var(--wine);border-radius:2px;height:4px;width:16px;vertical-align:3px"></i>Precious Body → Precious Blood</span><span><i style="border:2px dashed var(--muted);border-radius:2px;height:0;width:16px;vertical-align:3px"></i>Back to seat</span></div></div></div>
@@ -314,7 +326,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <script>
 {
 /* ================= CONFIG — edit these ================= */
-const BUILD = "2026-12-07-181318";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
+const BUILD = "2026-12-07-184156";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
 const CONFIG = {
   SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
   DEMO_DEFAULT: true,   // show test data until someone turns it off; set to false once real sign-ups start
