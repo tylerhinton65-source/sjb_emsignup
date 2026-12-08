@@ -138,6 +138,9 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <style>
 .howtop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .howtop h1{font-size:clamp(26px,3.4vw,38px)}
+.pbar{display:flex;align-items:center;gap:12px;margin:-4px 0 16px;font-size:15px;font-weight:600;color:var(--band);opacity:0;transition:opacity .3s;height:22px}
+.pbar.on{opacity:1}.pbar b{flex:1;max-width:420px;height:8px;border-radius:4px;background:var(--river2);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--gold);border-radius:4px}
 .steptitle{font-weight:600;color:var(--river);margin:0 0 10px;min-height:1.5em}
 .m{transition:transform 1.3s cubic-bezier(.5,0,.25,1)}
 .m text{font-size:11px;font-weight:700;pointer-events:none}
@@ -151,6 +154,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
     <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Step">
       <button data-step="1">1 · Gather</button><button data-step="2">2 · Stations</button><button data-step="3">3 · Communion</button></div>
       <button class="btn soft" id="play">↻ Replay</button></div></div>
+  <div class="pbar" id="pbar" aria-live="polite"><span>Playing the walkthrough…</span><b><i id="pfill"></i></b></div>
   <div class="grid">
     <div class="card plan h"><div class="ch"><span id="stepT"></span></div><div class="cb"><svg id="howSvg" viewBox="0 0 900 720" role="img" aria-label="Animated floor plan of ministers and congregation"></svg>
       <div class="hint"><span><i style="background:var(--gold)"></i>Precious Body</span><span><i style="background:var(--wine)"></i>Precious Blood</span><span><i style="background:var(--river)"></i>Priest / Deacon</span><span><i style="background:#7d8f96"></i>Coming up</span><span><i style="background:var(--wine);border-radius:2px;height:4px;width:16px;vertical-align:3px"></i>Precious Body → Precious Blood</span><span><i style="border:2px dashed var(--muted);border-radius:2px;height:0;width:16px;vertical-align:3px"></i>Back to seat</span></div></div></div>
@@ -388,11 +392,16 @@ function setStep(n){ step = n;
   const all = [...SPOTS, ...CLERGY];
   how.querySelectorAll(".m").forEach(g => { const p = all.find(x=>x.id===g.dataset.id), [x,y] = n===1 ? p.g : p.d; g.style.transform = `translate(${x}px,${y}px)`; });
   $("#flows").style.opacity = n===3 ? 1 : 0; }
-document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { clearTimeout(playT); $("#play").disabled = false; setStep(+b.dataset.step); }));
+document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { clearTimeout(playT); progress(false); $("#play").disabled = false; setStep(+b.dataset.step); }));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const P1 = 3200, P2 = 3000;
+function progress(on){ const f = $("#pfill"); $("#pbar").classList.toggle("on", on);
+  f.style.transition = "none"; f.style.width = "0";
+  if (on) { void f.offsetWidth; f.style.transition = `width ${(P1+P2)/1000}s linear`; f.style.width = "100%"; } }
 function playAll(){ clearTimeout(playT); $("#play").disabled = true;
   if (reduced) { setStep(3); $("#play").disabled = false; return; }
-  setStep(1); playT = setTimeout(()=>{ setStep(2); playT = setTimeout(()=>{ setStep(3); $("#play").disabled = false; }, 3000); }, 3200); }
+  setStep(1); progress(true);
+  playT = setTimeout(()=>{ setStep(2); playT = setTimeout(()=>{ setStep(3); progress(false); $("#play").disabled = false; }, P2); }, P1); }
 $("#play").addEventListener("click", playAll);
 
 /* ================= SCHEDULE ================= */
@@ -528,9 +537,9 @@ $("#copy").addEventListener("click", async () => {
 /* ================= ROUTING & START ================= */
 let lastView = null;
 function route(){ const v = ["schedule","how","roster"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "how";
-  if (v==="how" && lastView!=="how") playAll(); lastView = v;
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id==="v-"+v));
-  document.querySelectorAll(".tabs a").forEach(a => a.dataset.v===v ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current")); }
+  document.querySelectorAll(".tabs a").forEach(a => a.dataset.v===v ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  if (v==="how" && lastView!=="how") requestAnimationFrame(playAll); lastView = v; }
 window.addEventListener("hashchange", route);
 function renderAll(){ renderStrip(); renderHead(); drawPlan(); renderSpots(); renderRoster(); }
 drawHow(); setStep(3); route(); renderAll(); connect();
