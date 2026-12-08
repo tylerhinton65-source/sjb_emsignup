@@ -328,7 +328,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <script>
 {
 /* ================= CONFIG — edit these ================= */
-const BUILD = "2026-12-07-184631";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
+const BUILD = "2026-12-07-190225";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
 const CONFIG = {
   SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
   DEMO_DEFAULT: true,   // show test data until someone turns it off; set to false once real sign-ups start
@@ -357,11 +357,11 @@ const CLERGY = [{id:"P",g:[464,82],d:[463,214]},{id:"D",g:[436,82],d:[437,214]}]
 const FLOWS_L = [
   {up:[[150,371],[188,371],[188,258]], cross:[[188,258],[80,258]], back:[[80,258],[36,258],[36,431],[58,431]]},
   {up:[[400,341],[450,341],[450,250]], cross:[[450,250],[450,272],[326,272]], back:[[326,272],[212,272],[212,461],[234,461]]},
-  {up:[[280,609],[330,609],[330,598]], cross:null, back:[[330,598],[352,598],[352,643],[310,643]]}];
+  {up:[[270,643],[330,643],[330,598]], cross:null, back:[[330,598],[318,598],[318,609],[40,609],[40,673],[70,673]]}];   // back rows: up the center, home around the side wall
 const mirror = pts => pts && pts.map(([x,y]) => [900-x,y]);
 const FLOWS = [...FLOWS_L, ...FLOWS_L.map(f => ({up:mirror(f.up), cross:mirror(f.cross), back:mirror(f.back)}))];
 const STEPS = {1:"Ministers gather around the priest at the altar, in order 1–5 on each side.",
-  2:"Each minister walks out to a station.", 3:"Receive the Precious Body, step over to the Precious Blood, then return to your seat."};
+  2:"Each minister walks out to a station.", 3:"Receive the Precious Body, step over to the Precious Blood, then return to your seat. Back rows come up the center and return around the sides."};
 
 /* ================= HELPERS ================= */
 const $ = s => document.querySelector(s);
