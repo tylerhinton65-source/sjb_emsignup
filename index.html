@@ -12,30 +12,32 @@
    IDEA: the church floor plan is the sign-up sheet; tap a spot to serve there.
    PICTURE: the interactive floor plan, large, beside the list of spots.
    COLOUR+TYPE: Jordan-river blue, liturgical gold, wine for the Precious Blood; Marcellus + Source Sans 3.
-   LAYOUT: app bar with tabs (bottom bar on phones); Schedule · How it works · Roster. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a161c);--panel:light-dark(#ffffff,#10222b);--ink:light-dark(#13222a,#e7eef1);--muted:light-dark(#5b6c74,#9db0b9);
+   Always light (white) for an older audience. LAYOUT: white app bar with large tabs (bottom bar on phones); Schedule · How it works · Roster. */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0a161c);--panel:light-dark(#ffffff,#10222b);--ink:light-dark(#13222a,#e7eef1);--muted:light-dark(#5b6c74,#9db0b9);
 --river:light-dark(#0f4c5c,#62b6ca);--river2:light-dark(#e3eef1,#14313c);--gold:light-dark(#b0861a,#e2ba4c);--wine:light-dark(#7a1f2b,#e46b7d);
 --line:light-dark(#dfe7ea,#213b46);--pew:light-dark(#d8c7a3,#5b4b2e);--floor:light-dark(#fbfcfc,#0d1d24);
 --band:light-dark(#0f4c5c,#165567);--band2:light-dark(#1d7089,#1b6478);--bandG:light-dark(#a37812,#8c6a16);--bandW:light-dark(#7a1f2b,#80303c);
 --shadow:0 1px 2px rgb(0 0 0/.06),0 10px 28px -14px rgb(15 76 92/.35);--r:18px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
-button,select,input{font:inherit;font-size:16px;color:inherit}
+button,select,input{font:inherit;font-size:17px;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.muted{color:var(--muted)}.small{font-size:14px}
+.muted{color:var(--muted)}.small{font-size:15px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 .card.h{padding:0;overflow:hidden}
 .ch{background:var(--band);color:#fff;padding:13px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;font-family:Marcellus,serif;font-size:19px;line-height:1.2}
 .ch small{font:600 13px/1.3 "Source Sans 3",sans-serif;opacity:.85}
 .ch.b2{background:var(--band2)}.ch.g{background:var(--bandG)}.ch.w{background:var(--bandW)}
 .cb{padding:10px}
-.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--river);color:var(--panel);font-weight:600}
-.btn.soft{background:var(--river2);color:var(--river)}.btn.danger{background:transparent;color:var(--wine);border:1px solid var(--wine)}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--river);color:var(--panel);font-weight:600}
+.btn.soft{background:var(--river2);color:var(--river)}
+.btn.big{min-height:60px;padding:0 26px;font-size:19px;border-radius:16px;background:var(--band);color:#fff;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px}.btn.big svg{width:26px;height:26px}.btn.big:hover{filter:brightness(1.12)}
+@media(max-width:600px){.btn.big{width:100%;justify-content:center}}.btn.danger{background:transparent;color:var(--wine);border:1px solid var(--wine)}
 .btn:disabled{opacity:.5;cursor:default}
 .seg{display:inline-flex;background:var(--river2);border-radius:12px;padding:4px;gap:2px}
-.seg button{min-height:38px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:600;font-size:15px}
+.seg button{min-height:44px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:600;font-size:16px}
 .seg button[aria-pressed=true]{background:var(--panel);color:var(--river);box-shadow:0 1px 3px rgb(0 0 0/.12)}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;color:#fff;white-space:nowrap}
 .tag.blood{background:var(--wine)}.tag.body{background:var(--gold)}
@@ -48,22 +50,24 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:11px 10p
 <body>
 
 <style>
-.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--band) 94%,transparent);backdrop-filter:blur(10px);color:#fff}
-.bar .in{max-width:1240px;margin:0 auto;padding:10px max(4vw,14px);display:flex;align-items:center;gap:14px}
-.logo{width:44px;height:44px;flex:none;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 12px -6px rgb(15 76 92/.25);color:var(--ink)}
+.bar .in{max-width:1240px;margin:0 auto;padding:12px max(4vw,14px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.logo{width:52px;height:52px;flex:none;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
 .logo img{width:100%;height:100%;object-fit:contain}
-.brand{flex:1}.brand b{display:block;font-family:Marcellus,serif;font-weight:400;font-size:21px;line-height:1.1}.brand span{font-size:13px;opacity:.8}
-.tabs{display:flex;gap:4px;background:rgb(255 255 255/.12);padding:4px;border-radius:12px}
-.tabs a{color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:8px 14px;border-radius:9px;opacity:.85;display:flex;gap:7px;align-items:center;min-height:38px}
-.tabs a[aria-current=page]{background:#fff;color:var(--river);opacity:1}
-.tabs svg{width:18px;height:18px}
-.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:rgb(255 255 255/.15);white-space:nowrap;display:flex;align-items:center;gap:6px}
-.pill i{width:8px;height:8px;border-radius:50%;background:#f3c94f}.pill.live i{background:#5be3a1;box-shadow:0 0 0 3px rgb(91 227 161/.25)}
+.brand{flex:1}.brand b{display:block;font-family:Marcellus,serif;font-weight:400;font-size:24px;line-height:1.1;color:var(--band)}.brand span{font-size:15px;color:var(--muted)}
+.tabs{display:flex;gap:8px}
+.tabs a{color:var(--band);background:var(--river2);text-decoration:none;font-weight:700;font-size:18px;padding:0 22px;border-radius:14px;display:flex;gap:9px;align-items:center;justify-content:center;min-height:54px;border:2px solid transparent;transition:background .15s}
+.tabs a:hover{border-color:var(--band)}
+.tabs a[aria-current=page]{background:var(--band);color:#fff}
+.tabs svg{width:24px;height:24px;flex:none}
+.pill{font-size:14px;padding:6px 12px;border-radius:99px;background:var(--river2);color:var(--ink);white-space:nowrap;display:flex;align-items:center;gap:7px}
+.pill i{width:9px;height:9px;border-radius:50%;background:#d9a514}.pill.live i{background:#1fae6b;box-shadow:0 0 0 3px rgb(31 174 107/.2)}
+@media(max-width:1100px) and (min-width:761px){.tabs{order:3;width:100%}.tabs a{flex:1}}
 @media(max-width:760px){
-  .tabs{position:fixed;left:0;right:0;bottom:0;border-radius:0;background:var(--panel);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;z-index:30}
-  .tabs a{color:var(--muted);flex-direction:column;gap:2px;font-size:12px;padding:6px 10px;flex:1;align-items:center}
-  .tabs a[aria-current=page]{background:var(--river2);color:var(--river)}
-  .brand span{display:none} body{padding-bottom:80px}}
+  .tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px -8px rgb(0 0 0/.2);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:30;gap:6px}
+  .tabs a{flex:1;flex-direction:column;gap:3px;font-size:15px;padding:8px 4px;min-height:64px}
+  .tabs svg{width:26px;height:26px}
+  .brand b{font-size:21px}.brand span{display:none}.pill{font-size:13px} body{padding-bottom:100px}}
 main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 .view{display:none}.view.on{display:block;animation:fade .35s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}}
@@ -109,7 +113,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 .num.open{background:transparent!important;border:2px dashed currentColor}
 .spot .r{font-weight:700}.spot .w{font-size:13.5px;color:var(--muted);display:block;line-height:1.3}
 .spot .who{font-weight:600;color:var(--river);text-align:right;font-size:15px}
-.spot .go{font-weight:600;color:var(--river);background:var(--river2);border-radius:99px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.spot .go{font-weight:700;color:var(--river);background:var(--river2);border-radius:99px;padding:10px 18px;font-size:16px;white-space:nowrap}
 .spot:hover .go{background:var(--river);color:var(--panel)}
 .mine{font-size:12px;color:var(--gold);font-weight:700;display:block}
 </style>
@@ -118,7 +122,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
   <div class="mhead">
     <div><div class="muted small" id="mLabel"></div><h1 id="mTitle"></h1>
       <div class="prog"><span class="track"><i id="mBar"></i></span><span class="small muted" id="mCount"></span></div></div>
-    <button class="btn soft" id="calBtn" style="display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Pick a date</button>
+    <button class="btn big" id="calBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Pick a date</button>
   </div>
   <div class="grid">
     <div class="card plan h"><div class="ch"><span>Floor plan</span><small>Tap an open spot to sign up</small></div><div class="cb"><svg id="planSvg" viewBox="0 0 900 720" role="img" aria-label="Floor plan: tap an open spot to sign up"></svg>
