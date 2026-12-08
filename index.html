@@ -139,36 +139,49 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <style>
 .howtop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .howtop h1{font-size:clamp(26px,3.4vw,38px)}
-.pbar{display:flex;align-items:center;gap:12px;margin:-4px 0 16px;font-size:15px;font-weight:600;color:var(--band);opacity:0;transition:opacity .3s;height:22px}
-.pbar.on{opacity:1}.pbar b{flex:1;max-width:420px;height:8px;border-radius:4px;background:var(--river2);overflow:hidden}
-.pbar i{display:block;height:100%;width:0;background:var(--gold);border-radius:4px}
+.replay{width:100%;min-height:60px;font-size:19px;border-radius:16px;background:var(--bandG);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow)}
+.replay:hover{filter:brightness(1.08)}
+.pbar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;margin:14px 0 18px;font-size:16px;font-weight:700;color:var(--band)}
+.pbar b{height:12px;border-radius:6px;background:var(--river2);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--gold);border-radius:6px}
+@media(max-width:600px){.pbar{grid-template-columns:minmax(0,1fr);gap:6px}.howtop .seg{width:100%}.howtop .seg button{flex:1;padding:0 4px;white-space:nowrap;font-size:15px}}
 .steptitle{font-weight:600;color:var(--river);margin:0 0 10px;min-height:1.5em}
 .m{transition:transform 1.3s cubic-bezier(.5,0,.25,1)}
 .m text{font-size:11px;font-weight:700;pointer-events:none}
 #flows{transition:opacity .6s}#flows path{fill:none;stroke-width:2.5}#flows path.cross{stroke-width:4}
 #stepT{font:600 16px/1.3 "Source Sans 3",sans-serif}
 .legend2{display:grid;gap:2px}
-.legend2 .spot{cursor:default}
+.legend2 .spot .see{font-size:14px;font-weight:700;color:var(--river);background:var(--river2);border-radius:99px;padding:6px 12px}
+.legend2 .spot.hl{background:var(--river2);box-shadow:inset 4px 0 0 var(--gold)}.legend2 .spot.hl .see{background:var(--gold);color:#fff}
+.ring{opacity:0;transition:opacity .2s;pointer-events:none}
+.hl>.ring{opacity:1;animation:ringp 1.2s ease-in-out infinite}
+@keyframes ringp{50%{stroke-width:7;stroke-opacity:.55}}
 </style>
 <section class="view" id="v-how">
   <div class="howtop"><h1>How Communion is distributed</h1>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Step">
-      <button data-step="1">1 · Gather</button><button data-step="2">2 · Stations</button><button data-step="3">3 · Communion</button></div>
-      <button class="btn soft" id="play">↻ Replay</button></div></div>
-  <div class="pbar" id="pbar" aria-live="polite"><span>Playing the walkthrough…</span><b><i id="pfill"></i></b></div>
+    <div class="seg" role="group" aria-label="Step">
+      <button data-step="1">1 · Gather</button><button data-step="2">2 · Stations</button><button data-step="3">3 · Communion</button></div></div>
+  <button class="btn replay" id="play"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Replay the walkthrough</button>
+  <div class="pbar" id="pbar"><span id="plabel" aria-live="polite"></span><b><i id="pfill"></i></b></div>
   <div class="grid">
     <div class="card plan h"><div class="ch"><span id="stepT"></span></div><div class="cb"><svg id="howSvg" viewBox="0 0 900 720" role="img" aria-label="Animated floor plan of ministers and congregation"></svg>
       <div class="hint"><span><i style="background:var(--gold)"></i>Precious Body</span><span><i style="background:var(--wine)"></i>Precious Blood</span><span><i style="background:var(--river)"></i>Priest / Deacon</span><span><i style="background:#7d8f96"></i>Coming up</span><span><i style="background:var(--wine);border-radius:2px;height:4px;width:16px;vertical-align:3px"></i>Precious Body → Precious Blood</span><span><i style="border:2px dashed var(--muted);border-radius:2px;height:0;width:16px;vertical-align:3px"></i>Back to seat</span></div></div></div>
     <div class="card spots h"><div class="ch g"><span>Who goes where</span><small>10 ministers per Mass</small></div><div class="legend2 cb" id="legend"></div>
-      <p class="small muted" style="padding:0 20px 16px;margin:0">Draft from the hand-drawn sketch — spots 4 and 5 and the return paths are best guesses.</p></div>
+      <p class="small muted" style="padding:0 20px 16px;margin:0">Draft from the hand-drawn sketch. Tap any spot to see it on the map.</p></div>
   </div>
 </section>
 
 <style>
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 20px}
 .stat{padding:18px 20px;border:0;color:#fff;background:var(--bandG)}.stat:nth-child(2){background:var(--bandW)}.stat b{display:block;font-family:Marcellus,serif;font-weight:400;font-size:clamp(28px,3vw,38px);line-height:1.1}.stat span{font-size:14px;opacity:.88}
-.cov{padding:8px}.cov button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 52px;gap:12px;align-items:center;width:100%;border:0;background:transparent;padding:10px;border-radius:12px;text-align:left;min-height:44px}
-.cov button:hover{background:var(--river2)}.cov .track{height:8px;border-radius:4px;background:var(--river2);overflow:hidden}.cov .track i{display:block;height:100%;background:var(--gold)}.cov .track i.full{background:var(--river)}
+.cov{padding:8px}.cov>button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:12px;align-items:center;width:100%;border:0;background:transparent;padding:10px;border-radius:12px;text-align:left;min-height:44px}
+.cov>button:hover,.cov>button[aria-expanded=true]{background:var(--river2)}.chev{color:var(--river);font-size:13px}.cov>button[aria-expanded=true] .track{background:#fff}
+.covd{margin:4px 6px 12px;padding:6px 12px 12px;border-left:4px solid var(--gold);background:var(--panel)}
+.covs{margin:10px 0 4px;font-weight:700;color:var(--band);font-size:15px}
+.covr{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.covr .role{font-weight:600}.covr .nm{font-weight:700;color:var(--band);text-align:right}
+.cov .vac{display:inline-block;width:auto;min-height:40px;padding:0 14px;border-radius:99px;background:var(--bandW);color:#fff;font-weight:700;font-size:15px;border:0}
+.cov .vac:hover{filter:brightness(1.1);background:var(--bandW)}.cov .track{height:8px;border-radius:4px;background:var(--river2);overflow:hidden}.cov .track i{display:block;height:100%;background:var(--gold)}.cov .track i.full{background:var(--river)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 10px}
 .tools input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px;flex:1 1 220px}
 .rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;align-items:start}
@@ -180,7 +193,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
   <h1 style="font-size:clamp(26px,3.4vw,38px)">Roster</h1>
   <div class="stats" id="stats"></div>
   <div class="rgrid">
-    <div class="card h"><div class="ch"><span>Coverage</span><small>Tap a Mass to open it</small></div><div class="cov" id="cov"></div></div>
+    <div class="card h"><div class="ch"><span>Coverage</span><small>Tap a Mass to see who's serving</small></div><div class="cov" id="cov"></div></div>
     <div>
       <div class="tools" style="margin-top:0"><input id="q" type="search" placeholder="Search a name…" aria-label="Search by minister name">
         <div class="seg" role="group" aria-label="Filter"><button data-f="all" aria-pressed="true">Signed up</button><button data-f="open">Open spots</button></div>
@@ -232,7 +245,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <script>
 {
 /* ================= CONFIG — edit these ================= */
-const BUILD = "2026-12-07-173947";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
+const BUILD = "2026-12-07-174953";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
 const CONFIG = {
   SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
   WEEKS_AHEAD: 26,   // about six months of weekends
@@ -246,20 +259,20 @@ const CONFIG = {
 /* ================= ROLES & FLOOR-PLAN COORDINATES (900×720) ================= */
 const SIDES = {C:"Choir side", B:"Baptismal side"};
 const ROLES = [
-  {n:1,k:"blood",gx:325,gy:60, dx:140,dy:228, go:"Outer side of the {aisle}, next to Precious Body #2"},
+  {n:1,k:"blood",gx:325,gy:60, dx:60, dy:228, go:"Far {wall} side by the wall, across from Precious Body #2"},
   {n:2,k:"body", gx:325,gy:84, dx:200,dy:228, go:"Head of the {aisle}"},
   {n:3,k:"body", gx:325,gy:108,dx:330,dy:582, go:"Back of the church, serving back seating"},
-  {n:4,k:"blood",gx:325,gy:132,dx:392,dy:200, go:"Front, beside the center aisle"},
-  {n:5,k:"blood",gx:325,gy:156,dx:392,dy:236, go:"Front, beside the center aisle"}];
+  {n:4,k:"blood",gx:325,gy:132,dx:300,dy:204, go:"{Edge} edge of the altar, serving the center aisle"},
+  {n:5,k:"blood",gx:325,gy:156,dx:300,dy:242, go:"{Edge} edge of the altar, serving the center aisle"}];
 const SPOTS = [];
 for (const s of ["C","B"]) for (const r of ROLES) { const m = s==="B" ? x=>900-x : x=>x;
   SPOTS.push({id:s+r.n, side:s, n:r.n, k:r.k, carries:r.k==="body"?"Precious Body":"Precious Blood", g:[m(r.gx),r.gy], d:[m(r.dx),r.dy],
-    go:r.go.replace("{aisle}", s==="C"?"choir-side aisle":"baptismal-side aisle")}); }
-const CLERGY = [{id:"P",g:[436,82],d:[437,214]},{id:"D",g:[464,82],d:[463,214]}];
+    go:r.go.replace("{aisle}", s==="C"?"choir-side aisle":"baptismal-side aisle").replace("{wall}", s==="C"?"left":"right").replace("{Edge}", s==="C"?"Left":"Right")}); }
+const CLERGY = [{id:"P",g:[464,82],d:[463,214]},{id:"D",g:[436,82],d:[437,214]}];
 // Congregation paths (choir side; the baptismal side mirrors). up → Precious Body, cross → Precious Blood, back → seat
 const FLOWS_L = [
-  {up:[[120,430],[200,430],[200,246]], cross:[[200,246],[140,246]], back:[[140,246],[40,246],[40,430],[110,430]]},
-  {up:[[330,380],[450,380],[450,234]], cross:[[450,234],[450,254],[392,254]], back:[[392,254],[392,266],[228,266],[228,380],[300,380]]},
+  {up:[[120,430],[200,430],[200,258]], cross:[[200,258],[80,258]], back:[[80,258],[36,258],[36,430],[110,430]]},
+  {up:[[330,380],[450,380],[450,250]], cross:[[450,250],[450,266],[326,266]], back:[[326,266],[326,278],[228,278],[228,380],[300,380]]},
   {up:[[200,650],[200,600],[316,600]], cross:null, back:[[316,600],[316,650],[240,650]]}];
 const mirror = pts => pts && pts.map(([x,y]) => [900-x,y]);
 const FLOWS = [...FLOWS_L, ...FLOWS_L.map(f => ({up:mirror(f.up), cross:mirror(f.cross), back:mirror(f.back)}))];
@@ -356,13 +369,14 @@ function drawPlan(){
   const spots = SPOTS.map(s => { const id = slotId(selected, s.id), r = rows[id];
     const body = r ? `<circle r="17" fill="${fill(s.k)}" stroke="var(--panel)" stroke-width="3"/><text text-anchor="middle" dy="4.5" font-size="12" font-weight="700" fill="#fff">${esc(initials(r.name))}</text>`
                    : `<circle r="17" fill="var(--panel)" stroke="${fill(s.k)}" stroke-width="2.5" stroke-dasharray="4 3"><animate attributeName="r" values="16;18;16" dur="2.4s" repeatCount="indefinite"/></circle><text text-anchor="middle" dy="5" font-size="14" font-weight="700" fill="${fill(s.k)}">${s.n}</text>`;
-    return `<g class="pm" data-id="${s.id}" transform="translate(${s.d[0]} ${s.d[1]})" tabindex="0" role="button" style="cursor:pointer" aria-label="${esc(`${SIDES[s.side]} #${s.n}, ${s.carries}: ${r ? r.name : "open"}`)}"><circle r="26" fill="transparent"/>${body}</g>`; }).join("");
+    return `<g class="pm" data-id="${s.id}" transform="translate(${s.d[0]} ${s.d[1]})" tabindex="0" role="button" style="cursor:pointer" aria-label="${esc(`${SIDES[s.side]} #${s.n}, ${s.carries}: ${r ? r.name : "open"}`)}"><circle r="26" fill="transparent"/><circle class="ring" r="25" fill="none" stroke="var(--gold)" stroke-width="4"/>${body}</g>`; }).join("");
   plan.innerHTML = shell() + clergy + spots;
   plan.querySelectorAll(".pm").forEach(g => { const go = () => openSheet(g.dataset.id);
     g.addEventListener("click", go); g.addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
     g.addEventListener("mouseenter", () => hover(g.dataset.id)); g.addEventListener("mouseleave", () => hover(null)); });
 }
-function hover(id){ document.querySelectorAll("#spots .spot").forEach(b => b.classList.toggle("hl", b.dataset.id===id)); }
+function hover(id){ document.querySelectorAll("#spots .spot").forEach(b => b.classList.toggle("hl", b.dataset.id===id));
+  plan.querySelectorAll(".pm").forEach(g => g.classList.toggle("hl", g.dataset.id===id)); }
 
 // How-it-works view: animated
 const how = $("#howSvg");
@@ -382,11 +396,18 @@ function drawHow(){
           `<animateMotion dur="${DUR}s" begin="${b}" repeatCount="indefinite" calcMode="linear"><mpath href="#ff${i}"/></animateMotion>` +
           `<animate attributeName="fill" ${colours} calcMode="discrete" dur="${DUR}s" begin="${b}" repeatCount="indefinite"/></circle>`; }).join(""); }).join("");
   const defs = `<defs><marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--wine)"/></marker></defs>`;
-  const mk = (p, f) => `<g class="m" data-id="${p.id}"><circle r="14" fill="${f}" stroke="var(--panel)" stroke-width="2"/><text text-anchor="middle" dy="4" fill="#fff">${p.id}</text></g>`;
+  const mk = (p, f) => `<g class="m" data-id="${p.id}" style="cursor:pointer"><circle class="ring" r="22" fill="none" stroke="var(--gold)" stroke-width="4"/><circle r="14" fill="${f}" stroke="var(--panel)" stroke-width="2"/><text text-anchor="middle" dy="4" fill="#fff">${p.id}</text></g>`;
   how.innerHTML = defs + shell() + `<g id="flows">${flows}</g>` + CLERGY.map(c=>mk(c,"var(--river)")).join("") + SPOTS.map(s=>mk(s,fill(s.k))).join("");
-  $("#legend").innerHTML = SPOTS.map(s => `<div class="spot"><span class="num" style="background:${fill(s.k)}">${s.id}</span><span><span class="r">${s.carries}</span><span class="w">${esc(s.go)}</span></span><span></span></div>`).join("") +
-    `<div class="spot"><span class="num" style="background:var(--river);font-size:13px">P·D</span><span><span class="r">Precious Body</span><span class="w">Priest and deacon, head of the center aisle</span></span><span></span></div>`;
+  $("#legend").innerHTML = SPOTS.map(s => `<button class="spot" data-id="${s.id}" aria-pressed="false"><span class="num" style="background:${fill(s.k)}">${s.id}</span><span><span class="r">${s.carries}</span><span class="w">${esc(s.go)}</span></span><span class="see">Show</span></button>`).join("") +
+    `<button class="spot" data-id="PD" aria-pressed="false"><span class="num" style="background:var(--river);font-size:13px">P·D</span><span><span class="r">Precious Body</span><span class="w">Priest and deacon, head of the center aisle</span></span><span class="see">Show</span></button>`;
+  $("#legend").querySelectorAll(".spot").forEach(b => b.addEventListener("click", () => howHL(b.dataset.id===howSel ? null : b.dataset.id)));
+  how.querySelectorAll(".m").forEach(g => g.addEventListener("click", () => { const id = /^[PD]$/.test(g.dataset.id) ? "PD" : g.dataset.id; howHL(id===howSel ? null : id); }));
 }
+let howSel = null;
+function howHL(id){ howSel = id;
+  how.querySelectorAll(".m").forEach(g => g.classList.toggle("hl", !!id && (g.dataset.id===id || (id==="PD" && /^[PD]$/.test(g.dataset.id)))));
+  $("#legend").querySelectorAll(".spot").forEach(b => { const on = b.dataset.id===id; b.classList.toggle("hl", on); b.setAttribute("aria-pressed", String(on)); b.querySelector(".see").textContent = on ? "Showing" : "Show"; });
+  if (id && matchMedia("(max-width:940px)").matches) how.scrollIntoView({behavior:"smooth", block:"center"}); }
 let step = 3, playT = null;
 function setStep(n){ step = n;
   document.querySelectorAll("[data-step]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.step===n)));
@@ -394,16 +415,20 @@ function setStep(n){ step = n;
   const all = [...SPOTS, ...CLERGY];
   how.querySelectorAll(".m").forEach(g => { const p = all.find(x=>x.id===g.dataset.id), [x,y] = n===1 ? p.g : p.d; g.style.transform = `translate(${x}px,${y}px)`; });
   $("#flows").style.opacity = n===3 ? 1 : 0; }
-document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { clearTimeout(playT); progress(false); $("#play").disabled = false; setStep(+b.dataset.step); }));
+document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { clearTimeout(playT); setStep(+b.dataset.step); progress(+b.dataset.step); }));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const P1 = 3200, P2 = 3000;
-function progress(on){ const f = $("#pfill"); $("#pbar").classList.toggle("on", on);
-  f.style.transition = "none"; f.style.width = "0";
-  if (on) { void f.offsetWidth; f.style.transition = `width ${(P1+P2)/1000}s linear`; f.style.width = "100%"; } }
-function playAll(){ clearTimeout(playT); $("#play").disabled = true;
-  if (reduced) { setStep(3); $("#play").disabled = false; return; }
-  setStep(1); progress(true);
-  playT = setTimeout(()=>{ setStep(2); playT = setTimeout(()=>{ setStep(3); progress(false); $("#play").disabled = false; }, P2); }, P1); }
+const NAMES = {1:"Gather", 2:"Stations", 3:"Communion"};
+// progress("play") animates 0→100% across the walkthrough; progress(n) shows step n of 3. The bar is always shown.
+function progress(m){ const f = $("#pfill");
+  f.style.transition = "none";
+  if (m === "play") { f.style.width = "0"; void f.offsetWidth; f.style.transition = `width ${(P1+P2)/1000}s linear`; f.style.width = "100%"; $("#plabel").textContent = "Playing · Step 1 of 3 · Gather"; }
+  else { f.style.width = (m/3*100) + "%"; $("#plabel").textContent = `Step ${m} of 3 · ${NAMES[m]}`; } }
+function playAll(){ clearTimeout(playT);
+  if (reduced) { setStep(3); progress(3); return; }
+  setStep(1); progress("play");
+  playT = setTimeout(()=>{ setStep(2); $("#plabel").textContent = "Playing · Step 2 of 3 · Stations";
+    playT = setTimeout(()=>{ setStep(3); progress(3); }, P2); }, P1); }
 $("#play").addEventListener("click", playAll);
 
 /* ================= SCHEDULE ================= */
@@ -426,7 +451,9 @@ function renderSpots(){
     return `<button class="spot" data-id="${s.id}"><span class="num ${r?"":"open"}" style="${r?`background:${fill(s.k)}`:`color:${fill(s.k)}`}">${s.n}</span>
       <span><span class="r">${s.carries}</span><span class="w">${esc(s.go)}</span></span>
       ${r ? `<span class="who">${esc(r.name)}${mine?'<span class="mine">You</span>':""}</span>` : `<span class="go">Sign up</span>`}</button>`; }).join("") + `</div>`).join("");
-  $("#spots").querySelectorAll(".spot").forEach(b => { b.addEventListener("click", () => openSheet(b.dataset.id)); });
+  $("#spots").querySelectorAll(".spot").forEach(b => { b.addEventListener("click", () => { hover(b.dataset.id); openSheet(b.dataset.id); });
+    b.addEventListener("mouseenter", () => hover(b.dataset.id)); b.addEventListener("focus", () => hover(b.dataset.id));
+    b.addEventListener("mouseleave", () => { if (!sheetFor) hover(null); }); });
 }
 function selectSvc(id){ selected = id; store.set("sjb-svc", id); renderAll();
   document.querySelector(`.chip[data-svc="${id}"]`)?.scrollIntoView({behavior:"smooth", inline:"nearest", block:"nearest"}); }
@@ -479,7 +506,7 @@ function openSheet(spotId){
   $("#shRm")?.addEventListener("click", e => removeIt(id, e.target));
   setTimeout(() => ($("#shF input") || $("#sheet button"))?.focus(), 50);
 }
-function closeSheet(){ $("#scrim").classList.remove("on"); sheetFor = null; if (newBuild) applyUpdate(); }
+function closeSheet(){ $("#scrim").classList.remove("on"); sheetFor = null; hover(null); if (newBuild) applyUpdate(); }
 $("#scrim").addEventListener("click", e => { if (e.target.id==="scrim") closeSheet(); });
 document.addEventListener("keydown", e => { if (e.key==="Escape" && sheetFor) closeSheet(); });
 let toastT; function toast(msg){ const t=$("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("on"), 3200); }
@@ -510,14 +537,27 @@ function rosterRows(){ const q = $("#q").value.trim().toLowerCase(), out = [];
   for (const s of SERVICES) for (const p of SPOTS) { const r = rows[slotId(s.id,p.id)];
     if (rFilter==="all" ? !r : r) continue; if (q && !(r && r.name.toLowerCase().includes(q))) continue; out.push({s,p,r}); }
   return out; }
+let covOpen = null;
+function covDetail(s){
+  return `<div class="covd">` + ["C","B"].map(side => `<p class="covs">${SIDES[side]}</p>` + SPOTS.filter(p=>p.side===side).map(p => { const r = rows[slotId(s.id,p.id)];
+    return `<div class="covr"><span class="num" style="background:${fill(p.k)};width:32px;height:32px;font-size:14px">${p.n}</span><span class="role">${p.carries}</span>${r ? `<span class="nm">${esc(r.name)}</span>` : `<button class="vac" data-s="${s.id}" data-vac="${p.id}">Vacant · Sign up</button>`}</div>`; }).join("")).join("") +
+    `<button class="btn soft" data-goto="${s.id}" style="width:100%;margin-top:10px">Open this Mass in Schedule</button></div>`;
+}
+// From the roster: jump to Schedule for that Mass, highlight the spot, and open its sign-up card
+function goSignUp(svc, spot){
+  selectSvc(svc); location.hash = "schedule";
+  setTimeout(() => { window.scrollTo({top:0}); if (spot) { hover(spot); openSheet(spot); } }, 80);
+}
 function renderRoster(){
   const all = SERVICES.flatMap(s => SPOTS.map(p => rows[slotId(s.id,p.id)])), filled = all.filter(Boolean).length;
   const people = new Set(all.filter(Boolean).map(r => r.name.trim().toLowerCase())).size;
   $("#stats").innerHTML = [[all.length-filled,`spots open across ${SERVICES.length} Masses`],[people, people===1?"minister signed up":"ministers signed up"]]
     .map(([b,t]) => `<div class="card stat"><b>${b}</b><span>${t}</span></div>`).join("");
-  $("#cov").innerHTML = SERVICES.map(s => { const n = filledCount(s.id);
-    return `<button data-svc="${s.id}"><span><b style="font-weight:600">${esc(fmtDate(s.date))}</b><span class="small muted" style="display:block">${fmtTime(s.t)} · ${esc(s.label)}</span></span><span class="track"><i class="${n===SPOTS.length?"full":""}" style="width:${n/SPOTS.length*100}%"></i></span><span class="small" style="text-align:right">${n}/${SPOTS.length}</span></button>`; }).join("");
-  $("#cov").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { selectSvc(b.dataset.svc); location.hash = "schedule"; }));
+  $("#cov").innerHTML = SERVICES.map(s => { const n = filledCount(s.id), open = s.id===covOpen;
+    return `<button data-svc="${s.id}" aria-expanded="${open}"><span><b style="font-weight:600">${esc(fmtDate(s.date))}</b><span class="small muted" style="display:block">${fmtTime(s.t)} · ${esc(s.label)}</span></span><span class="track"><i class="${n===SPOTS.length?"full":""}" style="width:${n/SPOTS.length*100}%"></i></span><span class="small" style="text-align:right">${n}/${SPOTS.length} <span class="chev">${open?"▴":"▾"}</span></span></button>${open ? covDetail(s) : ""}`; }).join("");
+  $("#cov").querySelectorAll("button[data-svc]").forEach(b => b.addEventListener("click", () => { covOpen = covOpen===b.dataset.svc ? null : b.dataset.svc; renderRoster(); }));
+  $("#cov").querySelectorAll("[data-vac]").forEach(b => b.addEventListener("click", () => goSignUp(b.dataset.s, b.dataset.vac)));
+  $("#cov").querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => goSignUp(b.dataset.goto, null)));
   renderTable();
 }
 function renderTable(){
@@ -566,7 +606,7 @@ function route(){ const v = ["schedule","how","roster"].includes(location.hash.s
   if (v==="how" && lastView!=="how") requestAnimationFrame(playAll); lastView = v; }
 window.addEventListener("hashchange", route);
 function renderAll(){ renderStrip(); renderHead(); drawPlan(); renderSpots(); renderRoster(); }
-drawHow(); setStep(3); route(); renderAll(); connect();
+drawHow(); setStep(3); progress(3); route(); renderAll(); connect();
 }
 </script>
 </body>
