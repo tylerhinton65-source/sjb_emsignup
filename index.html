@@ -17,7 +17,7 @@
    IDEA: the church floor plan is the sign-up sheet; tap a spot to serve there.
    PICTURE: the interactive floor plan, large, beside the list of spots.
    COLOUR+TYPE: Jordan-river blue, liturgical gold, wine for the Precious Blood; Marcellus + Source Sans 3.
-   Always light (white) for an older audience. LAYOUT: white app bar with large tabs (bottom bar on phones); How it works · Sign up · Schedule · Roster. */
+   Always light (white) for an older audience. LAYOUT: white app bar with large tabs (bottom bar on phones); How it works · Sign up · Roster. */
 :root{color-scheme:light;--bg:light-dark(#ffffff,#0a161c);--panel:light-dark(#ffffff,#10222b);--ink:light-dark(#13222a,#e7eef1);--muted:light-dark(#5b6c74,#9db0b9);
 --river:light-dark(#0f4c5c,#62b6ca);--river2:light-dark(#e3eef1,#14313c);--gold:light-dark(#b0861a,#e2ba4c);--wine:light-dark(#7a1f2b,#e46b7d);
 --line:light-dark(#dfe7ea,#213b46);--pew:light-dark(#d8c7a3,#5b4b2e);--floor:light-dark(#fbfcfc,#0d1d24);
@@ -87,7 +87,6 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
   <nav class="tabs" aria-label="Sections">
     <a href="#how" data-v="how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M7 8h10"/></svg>How it works</a>
     <a href="#signup" data-v="signup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Sign up</a>
-    <a href="#schedule" data-v="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Schedule</a>
     <a href="#roster" data-v="roster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Roster</a>
   </nav>
   <span class="pill" id="status"><i></i>Connecting</span>
@@ -198,13 +197,21 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 .covr .role{font-weight:600}.covr .nm{font-weight:700;color:var(--band);text-align:right}
 .cov .vac{display:inline-block;width:auto;min-height:40px;padding:0 14px;border-radius:99px;background:var(--bandW);color:#fff;font-weight:700;font-size:15px;border:0}
 .cov .vac:hover{filter:brightness(1.1);background:var(--bandW)}.cov .track{height:8px;border-radius:4px;background:var(--river2);overflow:hidden}.cov .track i{display:block;height:100%;background:var(--gold)}.cov .track i.full{background:var(--river)}
+.nowbtn{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 18px;align-items:center;margin:16px 0 4px;padding:18px 22px;border-radius:var(--r);background:var(--band);color:#fff;text-decoration:none;box-shadow:var(--shadow)}
+.nowbtn:hover{filter:brightness(1.1)}
+.nowbtn .live{grid-column:1;grid-row:1/3;width:58px;height:58px;border-radius:16px;background:rgb(255 255 255/.14);display:grid;place-items:center}
+.nowbtn .live svg{width:30px;height:30px}
+.nowbtn .k{font-size:15px;font-weight:700;opacity:.85;display:flex;align-items:center;gap:8px}.nowbtn .k i{width:9px;height:9px;border-radius:50%;background:#5be3a1;box-shadow:0 0 0 3px rgb(91 227 161/.3)}
+.nowbtn .k{grid-column:2;grid-row:1}.nowbtn b{grid-column:2;grid-row:2;font-family:Marcellus,serif;font-weight:400;font-size:clamp(22px,2.6vw,30px);line-height:1.15}
+.nowbtn .go{grid-column:3;grid-row:1/3;background:#fff;color:var(--band);font-weight:700;border-radius:99px;padding:12px 20px;font-size:17px;white-space:nowrap}
+@media(max-width:600px){.nowbtn{grid-template-columns:minmax(0,1fr)}.nowbtn .live{display:none}.nowbtn .k,.nowbtn b,.nowbtn .go{grid-column:1;grid-row:auto}.nowbtn .go{text-align:center;margin-top:6px}}
 .exports{margin-top:clamp(28px,4vw,44px);padding-top:clamp(20px,3vw,32px);border-top:1px solid var(--line)}.exh{font-size:clamp(24px,3vw,32px);color:var(--band)}
 #repT.noc th:nth-child(5),#repT.noc td:nth-child(5){display:none}
 .x{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
 </style>
 <style>
 /* Current Mass: built for an iPad in the sacristy (landscape and portrait), works on phones and desktop */
-.nowtop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center;margin-bottom:18px}
+.nowtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 20px;align-items:center;margin-bottom:18px}
 .nowtop h1{font-size:clamp(28px,3.6vw,44px)}
 .nwhen{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-weight:700;font-size:18px;color:var(--band);background:var(--river2);padding:6px 14px;border-radius:99px}
 .nwhen.started{background:var(--bandG);color:#fff}
@@ -225,12 +232,14 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 </style>
 <section class="view" id="v-roster">
   <h1 style="font-size:clamp(26px,3.4vw,38px)">Roster</h1>
+  <a class="nowbtn" id="nowBtn" href="#now"></a>
   <div class="stats" id="stats"></div>
   <div class="card h"><div class="ch"><span>Coverage</span><small>Tap a Mass to see who's serving</small></div><div class="cov" id="cov"></div></div>
 </section>
 
-<section class="view" id="v-schedule">
+<section class="view" id="v-now">
   <div class="nowtop">
+    <a class="btn soft nback" href="#roster" style="display:inline-flex;align-items:center;text-decoration:none">‹ Roster</a>
     <div><div class="muted" id="nLabel" style="font-weight:600"></div><span class="small muted" style="display:block;margin-bottom:2px">Who's serving at the current Mass</span><h1 id="nTitle"></h1><span class="nwhen" id="nWhen"></span></div>
     <div class="nstat" id="nStat"></div>
   </div>
@@ -283,7 +292,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <script>
 {
 /* ================= CONFIG — edit these ================= */
-const BUILD = "2026-12-07-180010";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
+const BUILD = "2026-12-07-180158";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
 const CONFIG = {
   SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
   WEEKS_AHEAD: 26,   // about six months of weekends
@@ -627,6 +636,12 @@ $("#copy").addEventListener("click", async () => {
   catch(e){ $("#copied").textContent = "Copy was blocked by the browser."; } });
 
 /* ================= CURRENT MASS ================= */
+const liveIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`;
+function renderNowBtn(){ const s = currentSvc(), b = $("#nowBtn");
+  if (!s) { b.style.display = "none"; return; } b.style.display = "";
+  const n = filledCount(s.id);
+  b.innerHTML = `<span class="live">${liveIcon}</span><span class="k"><i></i>Current Mass · ${esc(whenText(s))}</span><b>${esc(s.label)} · ${esc(fmtDate(s.date,{weekday:"short",month:"short",day:"numeric"}))} · ${fmtTime(s.t)}</b><span class="go">See who's serving ›</span>`;
+  b.setAttribute("aria-label", `Current Mass, ${s.label}, ${s.name}. ${n} of ${SPOTS.length} ministers. See who's serving.`); }
 let nowShown = null;
 function renderNow(){
   const s = currentSvc();
@@ -645,7 +660,7 @@ function renderNow(){
   $("#nowList").querySelectorAll("[data-fill]").forEach(b => b.addEventListener("click", () => goSignUp(s.id, b.dataset.fill)));
 }
 // keep the clock-driven parts fresh: countdown text, and the switch to the next Mass
-setInterval(() => { if (onSchedule()) renderNow(); }, 30000);
+setInterval(() => { renderNowBtn(); if (onSchedule()) renderNow(); }, 30000);
 let wake = null;
 async function keepAwake(on){ try { if (on && !wake && navigator.wakeLock) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => wake = null); } else if (!on && wake) { await wake.release(); wake = null; } } catch(e) {} }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && onSchedule()) keepAwake(true); });
@@ -674,16 +689,16 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 /* ================= ROUTING & START ================= */
 let lastView = null;
-const onSchedule = () => location.hash === "#schedule";
-function route(){ if (location.hash === "#now") history.replaceState(null, "", "#schedule");   // older link name
-  const v = ["signup","how","schedule","roster"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "how";
-  if (v==="schedule") { renderNow(); window.scrollTo({top:0}); } keepAwake(v==="schedule");
+const onSchedule = () => location.hash === "#now";
+function route(){ if (location.hash === "#schedule") history.replaceState(null, "", "#now");   // link name used briefly
+  const v = ["signup","how","roster","now"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "how";
+  if (v==="now") { renderNow(); window.scrollTo({top:0}); } keepAwake(v==="now");
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id==="v-"+v));
-  const tab = v;
+  const tab = v==="now" ? "roster" : v;
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.v===tab ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
   if (v==="how" && lastView!=="how") requestAnimationFrame(playAll); lastView = v; }
 window.addEventListener("hashchange", route);
-function renderAll(){ renderStrip(); renderHead(); drawPlan(); renderSpots(); renderRoster(); if (onSchedule()) renderNow(); }
+function renderAll(){ renderStrip(); renderHead(); drawPlan(); renderSpots(); renderRoster(); renderNowBtn(); if (onSchedule()) renderNow(); }
 drawHow(); setStep(3); progress(3); route(); renderAll(); connect();
 }
 </script>
