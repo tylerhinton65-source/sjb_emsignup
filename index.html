@@ -314,9 +314,10 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <script>
 {
 /* ================= CONFIG — edit these ================= */
-const BUILD = "2026-12-07-181145";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
+const BUILD = "2026-12-07-181318";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
 const CONFIG = {
   SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
+  DEMO_DEFAULT: true,   // show test data until someone turns it off; set to false once real sign-ups start
   WEEKS_AHEAD: 26,   // about six months of weekends
   WEEKEND: [ {d:0,t:"17:00",label:"Saturday Vigil"}, {d:1,t:"08:30",label:"Sunday Mass"}, {d:1,t:"11:00",label:"Sunday Mass"}, {d:1,t:"17:00",label:"Sunday Mass"} ],
   SPECIAL: [
@@ -410,7 +411,7 @@ const ClaudeDb = db => ({ live:true, label:"Live",
 
 function status(text, live){ const p=$("#status"); p.lastChild.textContent = text; p.classList.toggle("live", !!live); p.title = live ? "Sign-ups are shared with everyone" : "Sign-ups save only in this browser"; }
 let realRows = {};
-let demoOn = !!store.get("sjb-demo");
+let demoOn = store.get("sjb-demo"); if (demoOn === null) demoOn = CONFIG.DEMO_DEFAULT;   // a viewer who turns it off stays off
 // Test data: about half of the spots for the next two weeks, shown only on this device and never saved
 const DEMO_NAMES = ["Mary Thompson","James Carter","Linda Alvarez","Robert Nguyen","Patricia Walsh","Michael Brennan","Barbara Ortiz","William Foley","Elizabeth Kowalski","David Romero","Susan O'Neill","Joseph Martinez","Margaret Doyle","Thomas Reyes","Dorothy Fitzgerald","Charles Medina","Karen Sullivan","Daniel Castillo","Nancy Gallagher","Paul Herrera","Lisa Duffy","Mark Delgado","Sandra Kelly","Steven Ruiz","Carol Murphy","Kevin Morales","Ruth McCarthy","Brian Vargas","Helen Byrne","George Navarro"];
 function hash(str){ let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15; return h >>> 0; }
