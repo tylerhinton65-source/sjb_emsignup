@@ -64,8 +64,9 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:11px 10p
 .pill i{width:9px;height:9px;border-radius:50%;background:#d9a514}.pill.live i{background:#1fae6b;box-shadow:0 0 0 3px rgb(31 174 107/.2)}
 @media(max-width:1100px) and (min-width:761px){.tabs{order:3;width:100%}.tabs a{flex:1}}
 @media(max-width:760px){
-  .tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px -8px rgb(0 0 0/.2);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:30;gap:6px}
-  .tabs a{flex:1;flex-direction:column;gap:3px;font-size:15px;padding:8px 4px;min-height:64px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--band);border-top:0;box-shadow:0 -4px 16px -8px rgb(0 0 0/.2);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:30;gap:6px}
+  .tabs a{flex:1;flex-direction:column;gap:3px;font-size:15px;padding:8px 4px;min-height:64px;background:rgb(255 255 255/.1);color:#fff}
+  .tabs a[aria-current=page]{background:#fff;color:var(--band)}.tabs a:hover{border-color:transparent}
   .tabs svg{width:26px;height:26px}
   .brand b{font-size:21px}.brand span{display:none}.pill{font-size:13px} body{padding-bottom:100px}}
 main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
@@ -90,16 +91,17 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 
 <style>
 .strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
-.chip{flex:none;scroll-snap-align:start;width:96px;padding:10px 8px 12px;border-radius:16px;border:1px solid var(--line);background:var(--panel);display:grid;justify-items:center;gap:2px;box-shadow:var(--shadow);transition:transform .15s}
+.hero{background:var(--river2);box-shadow:0 0 0 100vmax var(--river2);clip-path:inset(0 -100vmax);margin:calc(-1*clamp(16px,3vw,32px)) 0 22px;padding:clamp(16px,3vw,28px) 0 20px}
+.chip{flex:none;scroll-snap-align:start;width:100px;padding:10px 8px 12px;border-radius:16px;border:3px solid transparent;background:var(--band2);color:#fff;display:grid;justify-items:center;gap:2px;box-shadow:var(--shadow);transition:transform .15s}
 .chip:hover{transform:translateY(-2px)}
-.chip .d{font-size:13px;color:var(--muted);font-weight:600}.chip .n{font-family:Marcellus,serif;font-size:28px;line-height:1}.chip .t{font-size:13px;font-weight:600;white-space:nowrap}
-.chip svg{width:34px;height:34px;margin-top:4px}
-.chip[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}.chip[aria-pressed=true] .d{color:rgb(255 255 255/.8)}
-.chip.special{border-color:var(--gold)}
+.chip .d{font-size:13px;color:rgb(255 255 255/.82);font-weight:600}.chip .n{font-family:Marcellus,serif;font-size:30px;line-height:1}.chip .t{font-size:14px;font-weight:700;white-space:nowrap}
+.chip svg{width:36px;height:36px;margin-top:4px}
+.chip.special{background:var(--bandW)}
+.chip[aria-pressed=true]{background:#fff;color:var(--band);border-color:var(--band);transform:translateY(-3px)}.chip[aria-pressed=true] .d{color:var(--muted)}
 .mhead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;margin:6px 0 16px}
 .mhead h1{font-size:clamp(26px,3.4vw,38px)}
 .mhead select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 12px;max-width:100%}
-.prog{display:flex;align-items:center;gap:10px;margin-top:8px}.prog .track{width:160px;height:8px;border-radius:4px;background:var(--river2);overflow:hidden}.prog .track i{display:block;height:100%;background:var(--gold);transition:width .5s}
+.prog{display:flex;align-items:center;gap:10px;margin-top:8px}.prog .track{width:160px;height:8px;border-radius:4px;background:#fff;overflow:hidden}.prog .track i{display:block;height:100%;background:var(--gold);transition:width .5s}
 .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}}
 .plan{padding:10px}.plan svg{width:100%;height:auto;display:block}
@@ -118,11 +120,13 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 .mine{font-size:12px;color:var(--gold);font-weight:700;display:block}
 </style>
 <section class="view" id="v-schedule">
+  <div class="hero">
   <div class="strip" id="strip" aria-label="Upcoming Masses"></div>
   <div class="mhead">
     <div><div class="muted small" id="mLabel"></div><h1 id="mTitle"></h1>
       <div class="prog"><span class="track"><i id="mBar"></i></span><span class="small muted" id="mCount"></span></div></div>
     <button class="btn big" id="calBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Pick a date</button>
+  </div>
   </div>
   <div class="grid">
     <div class="card plan h"><div class="ch"><span>Floor plan</span><small>Tap an open spot to sign up</small></div><div class="cb"><svg id="planSvg" viewBox="0 0 900 720" role="img" aria-label="Floor plan: tap an open spot to sign up"></svg>
@@ -156,15 +160,15 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 </section>
 
 <style>
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0 20px}
-@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.stat{padding:16px 18px;border:0;color:#fff;background:var(--band)}.stat:nth-child(2){background:var(--bandG)}.stat:nth-child(3){background:var(--bandW)}.stat:nth-child(4){background:var(--band2)}.stat b{display:block;font-family:Marcellus,serif;font-weight:400;font-size:clamp(28px,3vw,38px);line-height:1.1}.stat span{font-size:14px;opacity:.88}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 20px}
+.stat{padding:18px 20px;border:0;color:#fff;background:var(--bandG)}.stat:nth-child(2){background:var(--bandW)}.stat b{display:block;font-family:Marcellus,serif;font-weight:400;font-size:clamp(28px,3vw,38px);line-height:1.1}.stat span{font-size:14px;opacity:.88}
 .cov{padding:8px}.cov button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 52px;gap:12px;align-items:center;width:100%;border:0;background:transparent;padding:10px;border-radius:12px;text-align:left;min-height:44px}
 .cov button:hover{background:var(--river2)}.cov .track{height:8px;border-radius:4px;background:var(--river2);overflow:hidden}.cov .track i{display:block;height:100%;background:var(--gold)}.cov .track i.full{background:var(--river)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 10px}
 .tools input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px;flex:1 1 220px}
 .rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;align-items:start}
 @media(max-width:940px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+#repT.noc th:nth-child(5),#repT.noc td:nth-child(5){display:none}
 .x{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
 </style>
 <section class="view" id="v-roster">
@@ -298,7 +302,7 @@ const Sheet = { live:true, label:"Live",
   async list(){ const j = await this.call({action:"list"}); const r={}; for(const x of j.rows||[]) r[x.slot]=x; return r; },
   async start(cb){ cb(await this.list()); setInterval(async()=>{ try{ cb(await this.list()); }catch(e){} }, 30000); },
   async claim(id,rec){ const j = await this.call({action:"claim",slot:id,...rec}); if(!j.ok) throw j.error||"error"; return this.list(); },
-  async remove(id,rec){ const j = await this.call({action:"remove",slot:id,token:rec.token}); if(!j.ok) throw j.error||"error"; return this.list(); } };
+  async remove(id){ const j = await this.call({action:"remove",slot:id,token:(store.get("sjb-tokens")||{})[id]||""}); if(!j.ok) throw j.error||"error"; return this.list(); } };
 const ClaudeDb = db => ({ live:true, label:"Live",
   async start(cb){ const t = setTimeout(()=>status("Reconnecting",false), 10000);
     db.collection("signups").onSnapshot(s => { if(!s.metadata.fromCache) clearTimeout(t); const r={}; for(const d of s.docs){ const v=d.data(); if(v&&v.name) r[d.id]=v; } cb(r); },
@@ -393,7 +397,7 @@ $("#play").addEventListener("click", playAll);
 
 /* ================= SCHEDULE ================= */
 const ring = (n,t,on) => { const c = 2*Math.PI*14, f = n/t;
-  return `<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="${on?"rgb(255 255 255/.25)":"var(--river2)"}" stroke-width="4"/><circle cx="17" cy="17" r="14" fill="none" stroke="${on?"#fff":f===1?"var(--river)":"var(--gold)"}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 17 17)"/><text x="17" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">${n}</text></svg>`; };
+  return `<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="${on?"var(--river2)":"rgb(255 255 255/.28)"}" stroke-width="4"/><circle cx="17" cy="17" r="14" fill="none" stroke="${on?(f===1?"var(--band)":"var(--gold)"):(f===1?"#fff":"#f4cf5a")}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 17 17)"/><text x="17" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">${n}</text></svg>`; };
 function renderStrip(){
   $("#strip").innerHTML = SERVICES.map(s => { const n = filledCount(s.id), on = s.id===selected;
     return `<button class="chip ${s.special?"special":""}" data-svc="${s.id}" aria-pressed="${on}" aria-label="${esc(s.label+", "+s.name+", "+n+" of 10 filled")}"><span class="d">${fmtDate(s.date,{weekday:"short"})} · ${fmtDate(s.date,{month:"short"})}</span><span class="n">${parseYmd(s.date).getDate()}</span><span class="t">${fmtTime(s.t)}</span>${ring(n,SPOTS.length,on)}</button>`; }).join("");
@@ -498,8 +502,7 @@ function rosterRows(){ const q = $("#q").value.trim().toLowerCase(), out = [];
 function renderRoster(){
   const all = SERVICES.flatMap(s => SPOTS.map(p => rows[slotId(s.id,p.id)])), filled = all.filter(Boolean).length;
   const people = new Set(all.filter(Boolean).map(r => r.name.trim().toLowerCase())).size;
-  const full = SERVICES.filter(s => filledCount(s.id)===SPOTS.length).length;
-  $("#stats").innerHTML = [[filled,"spots filled"],[all.length-filled,"spots open"],[people,"ministers serving"],[`${full}/${SERVICES.length}`,"Masses fully staffed"]]
+  $("#stats").innerHTML = [[all.length-filled,`spots open across ${SERVICES.length} Masses`],[people, people===1?"minister signed up":"ministers signed up"]]
     .map(([b,t]) => `<div class="card stat"><b>${b}</b><span>${t}</span></div>`).join("");
   $("#cov").innerHTML = SERVICES.map(s => { const n = filledCount(s.id);
     return `<button data-svc="${s.id}"><span><b style="font-weight:600">${esc(fmtDate(s.date))}</b><span class="small muted" style="display:block">${fmtTime(s.t)} · ${esc(s.label)}</span></span><span class="track"><i class="${n===SPOTS.length?"full":""}" style="width:${n/SPOTS.length*100}%"></i></span><span class="small" style="text-align:right">${n}/${SPOTS.length}</span></button>`; }).join("");
@@ -507,7 +510,8 @@ function renderRoster(){
   renderTable();
 }
 function renderTable(){
-  const list = rosterRows().slice(0, 400);
+  const list = rosterRows().slice(0, 400), showC = Object.values(rows).some(r => r.contact);
+  $("#repT").classList.toggle("noc", !showC);
   $("#repN").textContent = `${list.length} ${rFilter==="all"?"sign-ups":"open spots"}`;
   $("#repT tbody").innerHTML = list.length ? list.map(({s,p,r}) => `<tr><td style="white-space:nowrap">${esc(s.name)}</td><td>${SIDES[p.side]} #${p.n}</td><td><span class="tag ${p.k}">${p.carries}</span></td><td>${r?`<b style="font-weight:600">${esc(r.name)}</b>`:'<span class="muted">Open</span>'}</td><td>${r?esc(r.contact||""):""}</td><td>${r&&(canAdmin||isMine(slotId(s.id,p.id),r))?`<button class="btn danger x" data-rm="${slotId(s.id,p.id)}">Remove</button>`:""}</td></tr>`).join("")
     : `<tr><td colspan="6" class="muted" style="padding:24px 10px">${rFilter==="all"?"No sign-ups yet — they'll appear here as people claim spots.":"Every spot is filled."}</td></tr>`;
