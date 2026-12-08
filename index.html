@@ -27,6 +27,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{letter-spacing:.03em}
 button,select,input{font:inherit;font-size:17px;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .muted{color:var(--muted)}.small{font-size:15px}
@@ -42,8 +43,9 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offse
 @media(max-width:600px){.btn.big{width:100%;justify-content:center}}.btn.danger{background:transparent;color:var(--wine);border:1px solid var(--wine)}
 .btn:disabled{opacity:.5;cursor:default}
 .seg{display:inline-flex;background:var(--river2);border-radius:12px;padding:4px;gap:2px}
-.seg button{min-height:44px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:600;font-size:16px}
-.seg button[aria-pressed=true]{background:var(--panel);color:var(--river);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.seg button{min-height:44px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-weight:600;font-size:16px}
+.seg button:hover{background:rgb(15 76 92/.08)}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff;font-weight:700;box-shadow:0 2px 6px rgb(15 76 92/.3)}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;color:#fff;white-space:nowrap}
 .tag.blood{background:var(--wine)}.tag.body{background:var(--gold)}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--muted);font-weight:600}
@@ -326,7 +328,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <script>
 {
 /* ================= CONFIG — edit these ================= */
-const BUILD = "2026-12-07-184156";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
+const BUILD = "2026-12-07-184425";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
 const CONFIG = {
   SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
   DEMO_DEFAULT: true,   // show test data until someone turns it off; set to false once real sign-ups start
