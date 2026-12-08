@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Communion Ministers – SJB</title>
-<meta name="claude:search" content="A parish app for Extraordinary Ministers of Holy Communion. Volunteers pick a Mass from a date strip and tap an open spot on an interactive church floor plan to sign up; filled spots lock. A walkthrough animates where ministers gather and serve, and a roster tab reports coverage and who is serving, like a volunteer scheduling or booking app.">
+<meta name="claude:search" content="A parish app for Extraordinary Ministers of Holy Communion. Volunteers pick a Mass from a date strip or month calendar and tap an open spot on an interactive church floor plan to sign up; filled spots lock. A walkthrough animates where ministers gather and serve, and a roster tab reports coverage and who is serving, like a volunteer scheduling or booking app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -13,14 +13,14 @@
    PICTURE: the interactive floor plan, large, beside the list of spots.
    COLOUR+TYPE: Jordan-river blue, liturgical gold, wine for the Precious Blood; Marcellus + Source Sans 3.
    LAYOUT: app bar with tabs (bottom bar on phones); Schedule · How it works · Roster. */
-:root{color-scheme:light dark;--bg:light-dark(#f3f6f7,#0a161c);--panel:light-dark(#ffffff,#10222b);--ink:light-dark(#13222a,#e7eef1);--muted:light-dark(#5b6c74,#9db0b9);
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a161c);--panel:light-dark(#ffffff,#10222b);--ink:light-dark(#13222a,#e7eef1);--muted:light-dark(#5b6c74,#9db0b9);
 --river:light-dark(#0f4c5c,#62b6ca);--river2:light-dark(#e3eef1,#14313c);--gold:light-dark(#b0861a,#e2ba4c);--wine:light-dark(#7a1f2b,#e46b7d);
 --line:light-dark(#dfe7ea,#213b46);--pew:light-dark(#d8c7a3,#5b4b2e);--floor:light-dark(#fbfcfc,#0d1d24);
 --band:light-dark(#0f4c5c,#165567);--band2:light-dark(#1d7089,#1b6478);--bandG:light-dark(#a37812,#8c6a16);--bandW:light-dark(#7a1f2b,#80303c);
---shadow:0 1px 2px rgb(0 0 0/.05),0 8px 24px -12px rgb(15 76 92/.25);--r:18px}
+--shadow:0 1px 2px rgb(0 0 0/.06),0 10px 28px -14px rgb(15 76 92/.35);--r:18px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:linear-gradient(180deg,var(--river2) 0,var(--bg) 460px) no-repeat,var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
 button,select,input{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -118,7 +118,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
   <div class="mhead">
     <div><div class="muted small" id="mLabel"></div><h1 id="mTitle"></h1>
       <div class="prog"><span class="track"><i id="mBar"></i></span><span class="small muted" id="mCount"></span></div></div>
-    <label class="small muted" style="display:grid;gap:4px">Jump to a Mass<select id="svc"></select></label>
+    <button class="btn soft" id="calBtn" style="display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Pick a date</button>
   </div>
   <div class="grid">
     <div class="card plan h"><div class="ch"><span>Floor plan</span><small>Tap an open spot to sign up</small></div><div class="cb"><svg id="planSvg" viewBox="0 0 900 720" role="img" aria-label="Floor plan: tap an open spot to sign up"></svg>
@@ -142,7 +142,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
   <div class="howtop"><h1>How Communion is distributed</h1>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Step">
       <button data-step="1">1 · Gather</button><button data-step="2">2 · Stations</button><button data-step="3">3 · Communion</button></div>
-      <button class="btn soft" id="play">▶ Play</button></div></div>
+      <button class="btn soft" id="play">↻ Replay</button></div></div>
   <div class="grid">
     <div class="card plan h"><div class="ch"><span id="stepT"></span></div><div class="cb"><svg id="howSvg" viewBox="0 0 900 720" role="img" aria-label="Animated floor plan of ministers and congregation"></svg>
       <div class="hint"><span><i style="background:var(--gold)"></i>Precious Body</span><span><i style="background:var(--wine)"></i>Precious Blood</span><span><i style="background:var(--river)"></i>Priest / Deacon</span><span><i style="background:#7d8f96"></i>Coming up</span><span><i style="background:var(--wine);border-radius:2px;height:4px;width:16px;vertical-align:3px"></i>Precious Body → Precious Blood</span><span><i style="border:2px dashed var(--muted);border-radius:2px;height:0;width:16px;vertical-align:3px"></i>Back to seat</span></div></div></div>
@@ -182,7 +182,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <style>
 .scrim{position:fixed;inset:0;background:rgb(5 20 26/.45);backdrop-filter:blur(3px);z-index:50;display:none;align-items:end;justify-content:center}
 .scrim.on{display:flex;animation:fade .2s}
-.sheet{width:min(520px,100%);background:var(--panel);border-radius:24px 24px 0 0;padding:10px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgb(0 0 0/.2);animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.sheet{max-height:92vh;overflow-y:auto;width:min(520px,100%);background:var(--panel);border-radius:24px 24px 0 0;padding:10px 22px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgb(0 0 0/.2);animation:up .28s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:640px){.scrim{align-items:center}.sheet{border-radius:24px;padding-bottom:24px}}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
@@ -192,6 +192,22 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 .sheet label{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--muted)}
 .sheet input{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
 .sheet .row{display:flex;gap:10px;margin-top:6px}.sheet .row .btn{flex:1}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.calh h2{margin:0;font-size:24px}
+.nav{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:22px;line-height:1;color:var(--river)}.nav:disabled{opacity:.3}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .dow{font-size:12px;color:var(--muted);font-weight:700;padding:4px 0}
+.cal>span:not(.dow),.cal button{aspect-ratio:1;display:grid;place-items:center;border-radius:12px;font-size:15px;position:relative;min-height:40px}
+.cal .off{color:var(--muted);opacity:.45}
+.cal button{border:0;background:var(--river2);font-weight:700;color:var(--ink);padding:0}
+.cal button i{position:absolute;bottom:5px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--wine)}
+.cal button.part i{background:var(--gold)}.cal button.full i{background:var(--river)}
+.cal button[aria-pressed=true]{background:var(--band);color:#fff}.cal button[aria-pressed=true] i{background:#fff}
+.cal .today{box-shadow:inset 0 0 0 2px var(--gold)}
+.calkey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:10px 0}
+.calkey i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--wine)}.calkey i.part{background:var(--gold)}.calkey i.full{background:var(--river)}
+.pick{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.pickm{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 14px;min-height:52px}
+.pickm:hover{border-color:var(--river);background:var(--river2)}
 .err{color:var(--wine);font-size:14px;min-height:1.2em;margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--panel);padding:12px 18px;border-radius:14px;z-index:60;transition:.3s;font-weight:600;max-width:calc(100% - 28px);box-shadow:var(--shadow)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -205,7 +221,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 /* ================= CONFIG — edit these ================= */
 const CONFIG = {
   SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
-  WEEKS_AHEAD: 10,
+  WEEKS_AHEAD: 26,   // about six months of weekends
   WEEKEND: [ {d:0,t:"17:00",label:"Saturday Vigil"}, {d:1,t:"08:30",label:"Sunday Mass"}, {d:1,t:"11:00",label:"Sunday Mass"}, {d:1,t:"17:00",label:"Sunday Mass"} ],
   SPECIAL: [
     {date:"2026-12-24",t:"16:00",label:"Christmas Eve"}, {date:"2026-12-24",t:"19:00",label:"Christmas Eve"},
@@ -364,8 +380,12 @@ function setStep(n){ step = n;
   const all = [...SPOTS, ...CLERGY];
   how.querySelectorAll(".m").forEach(g => { const p = all.find(x=>x.id===g.dataset.id), [x,y] = n===1 ? p.g : p.d; g.style.transform = `translate(${x}px,${y}px)`; });
   $("#flows").style.opacity = n===3 ? 1 : 0; }
-document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { clearTimeout(playT); setStep(+b.dataset.step); }));
-$("#play").addEventListener("click", () => { clearTimeout(playT); setStep(1); playT = setTimeout(()=>{ setStep(2); playT = setTimeout(()=>setStep(3), 2600); }, 2600); });
+document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { clearTimeout(playT); $("#play").disabled = false; setStep(+b.dataset.step); }));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function playAll(){ clearTimeout(playT); $("#play").disabled = true;
+  if (reduced) { setStep(3); $("#play").disabled = false; return; }
+  setStep(1); playT = setTimeout(()=>{ setStep(2); playT = setTimeout(()=>{ setStep(3); $("#play").disabled = false; }, 3000); }, 3200); }
+$("#play").addEventListener("click", playAll);
 
 /* ================= SCHEDULE ================= */
 const ring = (n,t,on) => { const c = 2*Math.PI*14, f = n/t;
@@ -389,10 +409,36 @@ function renderSpots(){
       ${r ? `<span class="who">${esc(r.name)}${mine?'<span class="mine">You</span>':""}</span>` : `<span class="go">Sign up</span>`}</button>`; }).join("") + `</div>`).join("");
   $("#spots").querySelectorAll(".spot").forEach(b => { b.addEventListener("click", () => openSheet(b.dataset.id)); });
 }
-function renderPicker(){ $("#svc").innerHTML = SERVICES.map(s => `<option value="${s.id}" ${s.id===selected?"selected":""}>${esc(s.name)} — ${esc(s.label)}</option>`).join(""); }
-function selectSvc(id){ selected = id; store.set("sjb-svc", id); $("#svc").value = id; renderAll();
+function selectSvc(id){ selected = id; store.set("sjb-svc", id); renderAll();
   document.querySelector(`.chip[data-svc="${id}"]`)?.scrollIntoView({behavior:"smooth", inline:"nearest", block:"nearest"}); }
-$("#svc").addEventListener("change", e => selectSvc(e.target.value));
+
+/* ================= CALENDAR ================= */
+const byDate = {}; for (const s of SERVICES) (byDate[s.date] ||= []).push(s);
+const months = [...new Set(SERVICES.map(s => s.date.slice(0,7)))];
+let calM = null, calD = null;
+function openCal(){ calD = svcById[selected].date; calM = calD.slice(0,7); sheetFor = "cal"; renderCal(); $("#scrim").classList.add("on"); setTimeout(()=>$("#sheet .cal [aria-pressed=true]")?.focus(), 50); }
+function dayState(date){ const list = byDate[date]; if(!list) return ""; const f = list.reduce((a,s)=>a+filledCount(s.id),0), t = list.length*SPOTS.length;
+  return f===t ? "full" : f ? "part" : "none"; }
+function renderCal(){
+  const [y,m] = calM.split("-").map(Number), first = new Date(y,m-1,1), days = new Date(y,m,0).getDate(), mi = months.indexOf(calM), today = ymd(new Date());
+  let cells = Array.from({length:first.getDay()}, () => "<span></span>").join("");
+  for (let d=1; d<=days; d++) { const date = `${calM}-${pad(d)}`, st = dayState(date);
+    cells += st ? `<button data-d="${date}" class="${st}${date===today?" today":""}" aria-pressed="${date===calD}" aria-label="${esc(fmtDate(date,{weekday:"long",month:"long",day:"numeric"}))}">${d}<i></i></button>`
+                : `<span class="off${date===today?" today":""}">${d}</span>`; }
+  const masses = (byDate[calD]||[]).map(s => { const n = filledCount(s.id);
+    return `<button class="pickm" data-svc="${s.id}"><span><b>${fmtTime(s.t)}</b><span class="small muted" style="display:block">${esc(s.label)}</span></span><span class="small ${n===SPOTS.length?"":"muted"}">${n===SPOTS.length?"Full":`${SPOTS.length-n} open`}</span></button>`; }).join("");
+  $("#sheet").innerHTML = `<div class="grab"></div><div class="calh"><button class="nav" data-m="-1" ${mi<=0?"disabled":""} aria-label="Previous month">‹</button><h2 id="shT">${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h2><button class="nav" data-m="1" ${mi>=months.length-1?"disabled":""} aria-label="Next month">›</button></div>
+    <div class="cal">${["S","M","T","W","T","F","S"].map(x=>`<span class="dow">${x}</span>`).join("")}${cells}</div>
+    <div class="calkey"><span><i class="none"></i>Needs ministers</span><span><i class="part"></i>Some spots open</span><span><i class="full"></i>Fully staffed</span></div>
+    <div class="pick">${calD && byDate[calD] ? `<p class="small muted" style="margin:0 0 6px">${esc(fmtDate(calD,{weekday:"long",month:"long",day:"numeric"}))}</p>${masses}` : `<p class="small muted">Pick a highlighted day.</p>`}</div>
+    <div class="row"><button class="btn soft" data-close>Close</button></div>`;
+  const sh = $("#sheet");
+  sh.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => { calM = months[mi + +b.dataset.m]; calD = (byDate[calD] && calD.startsWith(calM)) ? calD : SERVICES.find(s=>s.date.startsWith(calM))?.date; renderCal(); }));
+  sh.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => { calD = b.dataset.d; renderCal(); sh.querySelector(".pickm")?.focus(); }));
+  sh.querySelectorAll(".pickm").forEach(b => b.addEventListener("click", () => { closeSheet(); selectSvc(b.dataset.svc); }));
+  sh.querySelector("[data-close]").addEventListener("click", closeSheet);
+}
+$("#calBtn").addEventListener("click", openCal);
 
 /* ================= SIGN-UP SHEET ================= */
 let sheetFor = null;
@@ -472,12 +518,14 @@ $("#copy").addEventListener("click", async () => {
   catch(e){ $("#copied").textContent = "Copy was blocked by the browser."; } });
 
 /* ================= ROUTING & START ================= */
+let lastView = null;
 function route(){ const v = ["schedule","how","roster"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "schedule";
+  if (v==="how" && lastView!=="how") playAll(); lastView = v;
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id==="v-"+v));
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.v===v ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current")); }
 window.addEventListener("hashchange", route);
 function renderAll(){ renderStrip(); renderHead(); drawPlan(); renderSpots(); renderRoster(); }
-drawHow(); setStep(3); renderPicker(); route(); renderAll(); connect();
+drawHow(); setStep(3); route(); renderAll(); connect();
 }
 </script>
 </body>

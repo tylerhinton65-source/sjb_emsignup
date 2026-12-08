@@ -23,4 +23,4 @@ Every sign-up becomes a row in the **Signups** tab, including contact info, whic
 
 ## Edit Mass times
 
-Change `WEEKEND` and `SPECIAL` in the `CONFIG` block at the top of the script in `index.html`.
+Change `WEEKEND` and `SPECIAL` in the `CONFIG` block at the top of the script in `index.html`. `WEEKS_AHEAD` sets how far out people can sign up (26 weeks ≈ six months); the **Pick a date** calendar covers that whole range.
