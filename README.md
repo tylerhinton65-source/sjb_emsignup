@@ -24,3 +24,13 @@ Every sign-up becomes a row in the **Signups** tab, including contact info, whic
 ## Edit Mass times
 
 Change `WEEKEND` and `SPECIAL` in the `CONFIG` block at the top of the script in `index.html`. `WEEKS_AHEAD` sets how far out people can sign up (26 weeks ≈ six months); the **Pick a date** calendar covers that whole range.
+
+## Updates reach everyone automatically
+
+Open copies of the site check for a newer version when opened, every 5 minutes, and when someone returns to the tab, then reload themselves (never while a sign-up card is open). This works by comparing `BUILD` near the top of the script. The pre-commit hook in `.githooks/` stamps a new `BUILD` on every commit; enable it once per clone with:
+
+```
+git config core.hooksPath .githooks
+```
+
+(If you edit on github.com instead, change the `BUILD` value by hand so open copies pick up the change.)

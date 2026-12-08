@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Communion Ministers – SJB</title>
 <meta name="claude:search" content="A parish app for Extraordinary Ministers of Holy Communion. Volunteers pick a Mass from a date strip or month calendar and tap an open spot on an interactive church floor plan to sign up; filled spots lock. A walkthrough animates where ministers gather and serve, and a roster tab reports coverage and who is serving, like a volunteer scheduling or booking app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -231,6 +232,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <script>
 {
 /* ================= CONFIG — edit these ================= */
+const BUILD = "2026-12-07-173947";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
 const CONFIG = {
   SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
   WEEKS_AHEAD: 26,   // about six months of weekends
@@ -477,7 +479,7 @@ function openSheet(spotId){
   $("#shRm")?.addEventListener("click", e => removeIt(id, e.target));
   setTimeout(() => ($("#shF input") || $("#sheet button"))?.focus(), 50);
 }
-function closeSheet(){ $("#scrim").classList.remove("on"); sheetFor = null; }
+function closeSheet(){ $("#scrim").classList.remove("on"); sheetFor = null; if (newBuild) applyUpdate(); }
 $("#scrim").addEventListener("click", e => { if (e.target.id==="scrim") closeSheet(); });
 document.addEventListener("keydown", e => { if (e.key==="Escape" && sheetFor) closeSheet(); });
 let toastT; function toast(msg){ const t=$("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("on"), 3200); }
@@ -533,6 +535,28 @@ $("#copy").addEventListener("click", async () => {
   for (const s of SERVICES) for (const p of SPOTS) { const r = rows[slotId(s.id,p.id)]; lines.push([s.date, fmtTime(s.t), SIDES[p.side], p.n, p.carries, r?.name||"OPEN", r?.contact||"", r?.at||""].map(q).join(",")); }
   try { await navigator.clipboard.writeText(lines.join("\n")); $("#copied").textContent = "Copied — paste into Excel or Google Sheets."; }
   catch(e){ $("#copied").textContent = "Copy was blocked by the browser."; } });
+
+/* ================= AUTO-UPDATE (GitHub Pages) =================
+   Fetches a fresh copy of this page, compares BUILD, and reloads to the new version.
+   Skipped inside Claude, which updates open pages itself. */
+let newBuild = null;
+async function checkUpdate(){
+  if (!/^https?:$/.test(location.protocol) || /claude/.test(location.hostname)) return;
+  try {
+    const t = await (await fetch(location.pathname + "?check=" + Date.now(), {cache:"no-store"})).text();
+    const m = t.match(/BUILD\s*=\s*"([\w-]+)"/);
+    if (m && m[1] !== BUILD) { newBuild = m[1]; applyUpdate(); }
+  } catch(e) {}
+}
+function applyUpdate(){
+  if (sheetFor) return;   // never interrupt someone mid sign-up; closeSheet() retries
+  let tried = null; try { tried = sessionStorage.getItem("sjb-upd"); sessionStorage.setItem("sjb-upd", newBuild); } catch(e) {}
+  if (tried === newBuild) return;   // already reloaded once for this build; don't loop
+  location.replace(location.pathname + "?v=" + encodeURIComponent(newBuild) + location.hash);
+}
+setTimeout(checkUpdate, 1500);
+setInterval(checkUpdate, 5*60*1000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); });
 
 /* ================= ROUTING & START ================= */
 let lastView = null;

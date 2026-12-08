@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stamp a new BUILD in index.html so open copies of the site notice the update and reload.
+stamp=$(date +%Y-%m-%d-%H%M%S)
+sed -i.bak "s/const BUILD = \"[^\"]*\"/const BUILD = \"$stamp\"/" index.html && rm -f index.html.bak
+git add index.html
