@@ -92,6 +92,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
   <span class="pill" id="status"><i></i>Connecting</span>
 </div></header>
 
+<div class="demobar" id="demoBar" hidden><span><b>Test data is showing.</b> Sample names fill about half the spots for the next two weeks. Only on this device; nothing is saved.</span><button id="demoOff">Turn off</button></div>
 <main>
 
 <style>
@@ -196,6 +197,12 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 .nowbtn .k{grid-column:2;grid-row:1}.nowbtn b{grid-column:2;grid-row:2;font-family:Marcellus,serif;font-weight:400;font-size:clamp(22px,2.6vw,30px);line-height:1.15}
 .nowbtn .go{grid-column:3;grid-row:1/3;background:#fff;color:var(--band);font-weight:700;border-radius:99px;padding:12px 20px;font-size:17px;white-space:nowrap}
 @media(max-width:600px){.nowbtn{grid-template-columns:minmax(0,1fr)}.nowbtn .live{display:none}.nowbtn .k,.nowbtn b,.nowbtn .go{grid-column:1;grid-row:auto}.nowbtn .go{text-align:center;margin-top:6px}}
+.democard{margin-top:clamp(28px,4vw,44px);padding:20px 22px;border-radius:var(--r);border:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.democard h3{font-size:22px;color:var(--band)}.democard>div{flex:1 1 320px}
+#demoBtn{min-height:52px;font-size:17px;background:var(--bandG);color:#fff;padding:0 24px}#demoBtn.on{background:var(--panel);color:var(--wine);border:2px solid var(--wine)}
+.demobar{position:sticky;top:79px;z-index:19;background:#fff4d6;color:#5c4300;border-bottom:1px solid #ecd38a;padding:10px max(4vw,14px);display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:15px;text-align:center}
+.demobar[hidden]{display:none}.demobar button{min-height:40px;border-radius:99px;border:0;background:#5c4300;color:#fff;font-weight:700;padding:0 16px}
+@media(max-width:1100px){.demobar{position:static}}
 .exports{margin-top:clamp(28px,4vw,44px);padding-top:clamp(20px,3vw,32px);border-top:1px solid var(--line)}.exh{font-size:clamp(24px,3vw,32px);color:var(--band)}
 #repT.noc th:nth-child(5),#repT.noc td:nth-child(5){display:none}
 .x{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
@@ -246,6 +253,10 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
         <button class="btn soft" id="copy">Copy CSV</button></div>
       <p class="small muted" id="copied" aria-live="polite" style="margin:0 0 6px"></p>
       <div class="card h"><div class="ch b2"><span>Who's serving</span><small id="repN"></small></div><div style="padding:4px 10px;overflow-x:auto"><table class="stack" id="repT"><thead><tr><th>Mass</th><th>Spot</th><th>Carries</th><th>Minister</th><th>Contact</th><th></th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+  <div class="democard">
+    <div><h3>Test data</h3><p class="muted" style="margin:4px 0 0">For demos: fill about half the spots for the next two weeks with sample names. It only shows on this device and never touches the real sign-up list.</p></div>
+    <button class="btn" id="demoBtn">Fill with test data</button>
   </div>
 </section>
 
@@ -303,7 +314,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <script>
 {
 /* ================= CONFIG — edit these ================= */
-const BUILD = "2026-12-07-180557";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
+const BUILD = "2026-12-07-181145";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
 const CONFIG = {
   SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
   WEEKS_AHEAD: 26,   // about six months of weekends
@@ -376,7 +387,7 @@ store.set("sjb-me", myId);
 let selected = store.get("sjb-svc"); if (!svcById[selected]) selected = SERVICES[0]?.id;
 const slotId = (svc, spot) => `${svc}_${spot}`;
 const filledCount = svc => SPOTS.filter(p => rows[slotId(svc,p.id)]).length;
-const isMine = (id, r) => r && (r.uid===myId || (r.token && (store.get("sjb-tokens")||{})[id]===r.token));
+const isMine = (id, r) => r && !r.demo && (r.uid===myId || (r.token && (store.get("sjb-tokens")||{})[id]===r.token));
 
 /* ================= BACKENDS ================= */
 const Local = { live:false, label:"Demo mode",
@@ -398,7 +409,25 @@ const ClaudeDb = db => ({ live:true, label:"Live",
   async remove(id){ await db.doc("signups/"+id).delete(); } });
 
 function status(text, live){ const p=$("#status"); p.lastChild.textContent = text; p.classList.toggle("live", !!live); p.title = live ? "Sign-ups are shared with everyone" : "Sign-ups save only in this browser"; }
-function onRows(r){ rows = r || {}; renderAll(); }
+let realRows = {};
+let demoOn = !!store.get("sjb-demo");
+// Test data: about half of the spots for the next two weeks, shown only on this device and never saved
+const DEMO_NAMES = ["Mary Thompson","James Carter","Linda Alvarez","Robert Nguyen","Patricia Walsh","Michael Brennan","Barbara Ortiz","William Foley","Elizabeth Kowalski","David Romero","Susan O'Neill","Joseph Martinez","Margaret Doyle","Thomas Reyes","Dorothy Fitzgerald","Charles Medina","Karen Sullivan","Daniel Castillo","Nancy Gallagher","Paul Herrera","Lisa Duffy","Mark Delgado","Sandra Kelly","Steven Ruiz","Carol Murphy","Kevin Morales","Ruth McCarthy","Brian Vargas","Helen Byrne","George Navarro"];
+function hash(str){ let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15; return h >>> 0; }
+function makeDemo(){ const out = {}, cutoff = Date.now() + 14*24*3600*1000;
+  for (const s of SERVICES) { if (startMs(s) > cutoff) break;
+    for (const p of SPOTS) { const id = slotId(s.id, p.id), h = hash(id);
+      if (h % 100 < 50) out[id] = {name: DEMO_NAMES[(h >>> 8) % DEMO_NAMES.length], svc: s.id, spot: p.id, date: s.date, time: s.t, demo: true}; } }
+  return out; }
+function mergeRows(){ rows = demoOn ? {...makeDemo(), ...realRows} : {...realRows}; }
+function onRows(r){ realRows = r || {}; mergeRows(); renderAll(); renderDemo(); }
+function setDemo(on){ demoOn = on; store.set("sjb-demo", on); mergeRows(); renderAll(); renderDemo(); toast(on ? "Test data is on (only on this device)" : "Test data cleared"); }
+function renderDemo(){
+  $("#demoBar").hidden = !demoOn;
+  const b = $("#demoBtn"); if (!b) return;
+  b.textContent = demoOn ? "Clear test data" : "Fill with test data";
+  b.classList.toggle("on", demoOn);
+}
 async function connect(){
   if (CONFIG.SHEET_URL) backend = Sheet;
   else if (typeof window.claude?.use === "function") { const db = await window.claude.use("db");
@@ -589,7 +618,7 @@ async function claim(id, form, s, svc){
   form.querySelectorAll("button,input").forEach(x => x.disabled = true);
   try { const r = await backend.claim(id, rec);
     const t = store.get("sjb-tokens")||{}; t[id] = token; store.set("sjb-tokens", t);
-    if (r) onRows(r); else { rows[id] = rec; renderAll(); }
+    if (r) onRows(r); else { realRows[id] = rec; onRows(realRows); }
     closeSheet(); toast(`You're serving ${svc.name} · ${SIDES[s.side]} #${s.n}`);
   } catch(e) { form.querySelectorAll("button,input").forEach(x => x.disabled = false);
     $("#shE").textContent = e==="taken" ? "Someone just took this spot — please pick another." : "Couldn't save just now. Please try again."; }
@@ -597,7 +626,7 @@ async function claim(id, form, s, svc){
 async function removeIt(id, btn){
   if (!btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = "Tap again to remove"; return; }
   btn.disabled = true;
-  try { const r = await backend.remove(id, rows[id]||{}); if (r) onRows(r); else { delete rows[id]; renderAll(); } closeSheet(); toast("Sign-up removed"); }
+  try { const r = await backend.remove(id, rows[id]||{}); if (r) onRows(r); else { delete realRows[id]; onRows(realRows); } closeSheet(); toast("Sign-up removed"); }
   catch(e){ btn.disabled = false; $("#shE").textContent = "Couldn't remove — please ask the coordinator."; }
 }
 
@@ -710,6 +739,9 @@ function route(){ if (location.hash === "#schedule") history.replaceState(null, 
   if (v==="how" && lastView!=="how") requestAnimationFrame(playAll); lastView = v; }
 window.addEventListener("hashchange", route);
 function renderAll(){ renderStrip(); renderHead(); drawPlan(); renderSpots(); renderRoster(); renderNowBtn(); if (onSchedule()) renderNow(); }
+$("#demoBtn").addEventListener("click", () => setDemo(!demoOn));
+$("#demoOff").addEventListener("click", () => setDemo(false));
+mergeRows(); renderDemo();
 drawHow(); setStep(3); progress(3); route(); renderAll(); connect();
 }
 </script>
