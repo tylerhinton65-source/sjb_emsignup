@@ -103,6 +103,9 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 .hero{background:var(--river2);box-shadow:0 0 0 100vmax var(--river2);clip-path:inset(0 -100vmax);margin:calc(-1*clamp(16px,3vw,32px)) 0 22px;padding:clamp(16px,3vw,28px) 0 20px}
 .chip{flex:none;scroll-snap-align:start;width:100px;padding:10px 8px 12px;border-radius:16px;border:3px solid transparent;background:var(--band2);color:#fff;display:grid;justify-items:center;gap:2px;box-shadow:var(--shadow);transition:transform .15s}
 .chip:hover{transform:translateY(-2px)}
+/* Arrow buttons beside the date strip, for computers with a mouse (a normal scroll wheel cannot move it sideways) */
+.stripw{position:relative}.sarr{display:none}
+@media(hover:hover) and (pointer:fine){.sarr{display:grid;place-items:center;position:absolute;top:calc(50% - 7px);transform:translateY(-50%);z-index:2;width:48px;height:48px;padding:0 0 4px;border-radius:50%;background:#fff;color:var(--band);border:2px solid var(--band);box-shadow:var(--shadow);font-size:34px;line-height:1}.sarr:hover{background:var(--band);color:#fff}.sarr.l{left:-32px}.sarr.r{right:-32px}.sarr[hidden]{display:none}}
 .chip .d{font-size:13px;color:rgb(255 255 255/.82);font-weight:600}.chip .n{font-family:Marcellus,serif;font-size:30px;line-height:1}.chip .t{font-size:14px;font-weight:700;white-space:nowrap}
 .chip svg{width:36px;height:36px;margin-top:4px}
 .chip.special{background:var(--bandW)}
@@ -130,7 +133,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 </style>
 <section class="view" id="v-signup">
   <div class="hero">
-  <div class="strip" id="strip" aria-label="Upcoming Masses"></div>
+  <div class="stripw"><button class="sarr l" id="sPrev" aria-label="Earlier Masses" hidden>‹</button><div class="strip" id="strip" aria-label="Upcoming Masses"></div><button class="sarr r" id="sNext" aria-label="Later Masses">›</button></div>
   <div class="mhead">
     <div><div class="muted small" id="mLabel"></div><h1 id="mTitle"></h1>
       <div class="prog"><span class="track"><i id="mBar"></i></span><span class="small muted" id="mCount"></span></div></div>
@@ -179,7 +182,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
     <div class="seg" role="group" aria-label="Step">
       <button data-step="1">1 · Gather</button><button data-step="2">2 · Stations</button><button data-step="3">3 · Communion</button></div></div>
   <div class="playrow">
-  <button class="btn replay" id="play" aria-label="Replay the walkthrough"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Replay<span class="rp-x">&nbsp;the walkthrough</span></button>
+  <button class="btn replay" id="play" aria-label="Replay the walkthrough"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Replay<span class="rp-x"> the walkthrough</span></span></button>
   <div class="pbar" id="pbar"><span id="plabel" aria-live="polite"></span><b><i id="pfill"></i></b></div>
   </div>
   <div class="grid">
@@ -329,7 +332,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <script>
 {
 /* ================= CONFIG — edit these ================= */
-const BUILD = "2026-12-07-234101";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
+const BUILD = "2026-12-08-080219";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
 const CONFIG = {
   SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
   DEMO_DEFAULT: true,   // show test data until someone turns it off; set to false once real sign-ups start
@@ -366,6 +369,7 @@ const STEPS = {1:"Ministers gather around the priest at the altar, in order 1–
 
 /* ================= HELPERS ================= */
 const $ = s => document.querySelector(s);
+const MOUSE = matchMedia("(hover:hover) and (pointer:fine)").matches;   // a computer with a mouse or trackpad
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad = n => String(n).padStart(2,"0");
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -542,11 +546,13 @@ function progress(m){ const f = $("#pfill");
   f.style.transition = "none";
   if (m === "play") { f.style.width = "0"; void f.offsetWidth; f.style.transition = `width ${3*PH/1000}s linear`; f.style.width = "100%"; $("#plabel").textContent = "Playing · Step 1 of 3 · Gather"; }
   else { f.style.width = (m/3*100) + "%"; $("#plabel").textContent = `Step ${m} of 3 · ${NAMES[m]}`; } }
+// Many Windows laptops have "Animation effects" off, which reports reduced motion. The walkthrough still
+// steps through all three stages there; the dots jump instead of gliding and the bar fills in thirds.
 function playAll(){ clearTimeout(playT);
-  if (reduced) { setStep(3); progress(3); return; }
-  setStep(1); progress("play");
-  playT = setTimeout(()=>{ setStep(2); $("#plabel").textContent = "Playing · Step 2 of 3 · Stations";
-    playT = setTimeout(()=>{ setStep(3); $("#plabel").textContent = "Playing · Step 3 of 3 · Communion";
+  const bar = n => { if (reduced) { const f = $("#pfill"); f.style.transition = "none"; f.style.width = (n/3*100) + "%"; } };
+  setStep(1); if (reduced) { bar(1); $("#plabel").textContent = "Playing · Step 1 of 3 · Gather"; } else progress("play");
+  playT = setTimeout(()=>{ setStep(2); bar(2); $("#plabel").textContent = "Playing · Step 2 of 3 · Stations";
+    playT = setTimeout(()=>{ setStep(3); bar(3); $("#plabel").textContent = "Playing · Step 3 of 3 · Communion";
       playT = setTimeout(()=>{ $("#plabel").textContent = "Step 3 of 3 · Communion"; }, PH); }, PH); }, PH); }
 $("#play").addEventListener("click", playAll);
 
@@ -604,6 +610,10 @@ function renderCal(){
   sh.querySelector("[data-close]").addEventListener("click", closeSheet);
 }
 $("#calBtn").addEventListener("click", openCal);
+const stripEl = $("#strip"), arrows = () => { $("#sPrev").hidden = stripEl.scrollLeft < 4; $("#sNext").hidden = stripEl.scrollLeft + stripEl.clientWidth >= stripEl.scrollWidth - 4; };
+$("#sPrev").addEventListener("click", () => stripEl.scrollBy({left:-stripEl.clientWidth*0.8, behavior:"smooth"}));
+$("#sNext").addEventListener("click", () => stripEl.scrollBy({left: stripEl.clientWidth*0.8, behavior:"smooth"}));
+stripEl.addEventListener("scroll", arrows, {passive:true}); addEventListener("resize", arrows);
 
 /* ================= SIGN-UP SHEET ================= */
 let sheetFor = null;
@@ -644,7 +654,7 @@ async function claim(id, form, s, svc){
     $("#shE").textContent = e==="taken" ? "Someone just took this spot — please pick another." : "Couldn't save just now. Please try again."; }
 }
 async function removeIt(id, btn){
-  if (!btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = "Tap again to remove"; return; }
+  if (!btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = (MOUSE ? "Click" : "Tap") + " again to remove"; return; }
   btn.disabled = true;
   try { const r = await backend.remove(id, rows[id]||{}); if (r) onRows(r); else { delete realRows[id]; onRows(realRows); } closeSheet(); toast("Sign-up removed"); }
   catch(e){ btn.disabled = false; $("#shE").textContent = "Couldn't remove — please ask the coordinator."; }
@@ -756,13 +766,17 @@ function route(){ if (location.hash === "#schedule") history.replaceState(null, 
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id==="v-"+v));
   const tab = v==="now" ? "roster" : v;
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.v===tab ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
-  if (v==="how" && lastView!=="how") requestAnimationFrame(playAll); lastView = v; }
+  if (v==="how" && lastView!=="how") requestAnimationFrame(playAll); if (v==="signup") requestAnimationFrame(arrows); lastView = v; }
 window.addEventListener("hashchange", route);
 function renderAll(){ renderStrip(); renderHead(); drawPlan(); renderSpots(); renderRoster(); renderNowBtn(); if (onSchedule()) renderNow(); }
 $("#demoBtn").addEventListener("click", () => setDemo(!demoOn));
 $("#demoOff").addEventListener("click", () => setDemo(false));
 mergeRows(); renderDemo();
-drawHow(); setStep(3); progress(3); route(); renderAll(); connect();
+drawHow(); setStep(3); progress(3); route(); renderAll(); arrows(); connect();
+if (MOUSE) {   // say "Click" instead of "Tap" on computers
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) if (/\b[Tt]ap\b/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/\bTap\b/g, "Click").replace(/\btap\b/g, "click");
+  document.querySelectorAll("[aria-label*=ap]").forEach(e => e.setAttribute("aria-label", e.getAttribute("aria-label").replace(/\bTap\b/g,"Click").replace(/\btap\b/g,"click"))); }
 }
 </script>
 </body>
