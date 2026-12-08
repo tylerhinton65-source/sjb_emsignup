@@ -34,3 +34,7 @@ git config core.hooksPath .githooks
 ```
 
 (If you edit on github.com instead, change the `BUILD` value by hand so open copies pick up the change.)
+
+## Current Mass (sacristy iPad)
+
+**Roster → Current Mass** (or open the site with `#now` on the end) shows who is serving at each spot for the Mass that's happening now. It moves to the next Mass 30 minutes after each Mass starts, refreshes on its own, and keeps the iPad screen awake while it's open. Tip: in Safari, Share → **Add to Home Screen** turns it into a full-screen app icon.
