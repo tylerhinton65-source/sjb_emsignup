@@ -328,7 +328,7 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
 <script>
 {
 /* ================= CONFIG — edit these ================= */
-const BUILD = "2026-12-07-195810";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
+const BUILD = "2026-12-07-200138";   // bumped on every commit by .githooks/pre-commit; open pages reload when it changes
 const CONFIG = {
   SHEET_URL: "",   // Google Apps Script web-app URL when hosted on GitHub Pages (see README)
   DEMO_DEFAULT: true,   // show test data until someone turns it off; set to false once real sign-ups start
@@ -343,16 +343,16 @@ const CONFIG = {
 /* ================= ROLES & FLOOR-PLAN COORDINATES (900×720) ================= */
 const SIDES = {C:"Choir side", B:"Baptismal side"};
 const ROLES = [
-  {n:1,k:"blood",gx:325,gy:60, dx:60, dy:228, go:"Far {wall} side by the wall, across from Precious Body #2"},
-  {n:2,k:"body", gx:325,gy:84, dx:200,dy:228, go:"Head of the {aisle}"},
-  {n:3,k:"body", gx:325,gy:108,dx:330,dy:582, go:"Back of the church, serving back seating"},
-  {n:4,k:"blood",gx:325,gy:132,dx:300,dy:204, go:"{Edge} edge of the altar, serving the center aisle"},
-  {n:5,k:"blood",gx:325,gy:156,dx:300,dy:242, go:"{Edge} edge of the altar, serving the center aisle"}];
+  {n:1,k:"blood",gx:325,gy:52, dx:60, dy:228, go:"Far {wall} side by the wall, across from Precious Body #2"},
+  {n:2,k:"body", gx:325,gy:76, dx:200,dy:228, go:"Head of the {aisle}"},
+  {n:3,k:"body", gx:325,gy:100,dx:330,dy:582, go:"Back of the church, serving back seating"},
+  {n:4,k:"blood",gx:325,gy:124,dx:300,dy:204, go:"{Edge} edge of the altar, serving the center aisle"},
+  {n:5,k:"blood",gx:325,gy:148,dx:300,dy:242, go:"{Edge} edge of the altar, serving the center aisle"}];
 const SPOTS = [];
 for (const s of ["C","B"]) for (const r of ROLES) { const m = s==="B" ? x=>900-x : x=>x;
   SPOTS.push({id:s+r.n, side:s, n:r.n, k:r.k, carries:r.k==="body"?"Precious Body":"Precious Blood", g:[m(r.gx),r.gy], d:[m(r.dx),r.dy],
     go:r.go.replace("{aisle}", s==="C"?"choir-side aisle":"baptismal-side aisle").replace("{wall}", s==="C"?"left":"right").replace("{Edge}", s==="C"?"Left":"Right")}); }
-const CLERGY = [{id:"P",g:[464,82],d:[463,214]},{id:"D",g:[436,82],d:[437,214]}];
+const CLERGY = [{id:"P",g:[464,57],d:[463,214]},{id:"D",g:[436,57],d:[437,214]}];   // gather: behind the altar table, clear of the label
 // Congregation paths (choir side; the baptismal side mirrors). up → Precious Body, cross → Precious Blood, back → seat
 const FLOWS_L = [
   {up:[[150,371],[188,371],[188,258]], cross:[[188,258],[80,258]], back:[[80,258],[36,258],[36,431],[58,431]]},
@@ -459,12 +459,15 @@ function shell(){
   for (let y=290; y<=530; y+=30) for (const [a,b] of secs) pews += `<rect x="${a}" y="${y}" width="${b-a}" height="12" rx="4"/>`;
   for (let y=622; y<=682; y+=30) for (const [a,b] of [[60,300],[600,840]]) pews += `<rect x="${a}" y="${y}" width="${b-a}" height="12" rx="4"/>`;
   return `<rect x="20" y="20" width="860" height="680" rx="22" fill="var(--floor)" stroke="var(--line)" stroke-width="3"/>
-  <rect x="34" y="34" width="230" height="130" rx="14" fill="var(--river2)"/><text x="149" y="110" text-anchor="middle" font-size="28" fill="var(--river)" font-family="Marcellus,serif">Choir</text>
-  <rect x="636" y="34" width="230" height="130" rx="14" fill="var(--river2)"/><text x="751" y="148" text-anchor="middle" font-size="25" fill="var(--river)" font-family="Marcellus,serif">Baptismal font</text>
-  <circle cx="751" cy="80" r="22" fill="none" stroke="var(--river)" stroke-width="3"/>
-  <rect x="300" y="34" width="300" height="146" rx="12" fill="var(--river2)" stroke="var(--river)" stroke-width="2"/>
-  <text x="450" y="78" text-anchor="middle" font-size="27" fill="var(--river)" font-family="Marcellus,serif">Altar</text>
-  <rect x="405" y="104" width="90" height="38" rx="5" fill="var(--panel)" stroke="var(--river)" stroke-width="2"/><path d="M450 110 V136 M440 120 H460" stroke="var(--gold)" stroke-width="3"/>
+  <g font-size="26" fill="var(--river)" font-family="Marcellus,serif" text-anchor="middle">
+   <rect x="34" y="34" width="230" height="130" rx="14" fill="var(--river2)"/><text x="149" y="150">Choir</text>
+   <rect x="300" y="34" width="300" height="130" rx="14" fill="var(--river2)" stroke="var(--river)" stroke-width="2"/><text x="450" y="150">Altar</text>
+   <rect x="636" y="34" width="230" height="130" rx="14" fill="var(--river2)"/><text x="751" y="150">Baptismal font</text></g>
+  <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M138 106 V64 L170 56 V98" stroke="var(--river)"/><path d="M138 72 L170 64" stroke="var(--river)"/>
+   <ellipse cx="131" cy="107" rx="8" ry="6" fill="var(--gold)" stroke="none"/><ellipse cx="163" cy="99" rx="8" ry="6" fill="var(--gold)" stroke="none"/>
+   <rect x="405" y="80" width="90" height="34" rx="5" fill="var(--panel)" stroke="var(--river)" stroke-width="2"/><path d="M450 85 V109 M440 94 H460" stroke="var(--gold)"/>
+   <circle cx="751" cy="84" r="24" stroke="var(--river)"/><path d="M737 88 q7 -6 14 0 t14 0" stroke="var(--gold)"/></g>
   <g fill="var(--pew)">${pews}</g>
   <g font-size="17" fill="var(--muted)" text-anchor="middle" font-family="Source Sans 3,sans-serif">
    <text transform="translate(200 560) rotate(-90)">Aisle</text><text transform="translate(450 560) rotate(-90)">Center aisle</text><text transform="translate(700 560) rotate(-90)">Aisle</text>
