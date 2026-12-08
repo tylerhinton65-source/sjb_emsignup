@@ -12,7 +12,7 @@
    IDEA: the church floor plan is the sign-up sheet; tap a spot to serve there.
    PICTURE: the interactive floor plan, large, beside the list of spots.
    COLOUR+TYPE: Jordan-river blue, liturgical gold, wine for the Precious Blood; Marcellus + Source Sans 3.
-   Always light (white) for an older audience. LAYOUT: white app bar with large tabs (bottom bar on phones); Schedule · How it works · Roster. */
+   Always light (white) for an older audience. LAYOUT: white app bar with large tabs (bottom bar on phones); How it works · Schedule · Roster. */
 :root{color-scheme:light;--bg:light-dark(#ffffff,#0a161c);--panel:light-dark(#ffffff,#10222b);--ink:light-dark(#13222a,#e7eef1);--muted:light-dark(#5b6c74,#9db0b9);
 --river:light-dark(#0f4c5c,#62b6ca);--river2:light-dark(#e3eef1,#14313c);--gold:light-dark(#b0861a,#e2ba4c);--wine:light-dark(#7a1f2b,#e46b7d);
 --line:light-dark(#dfe7ea,#213b46);--pew:light-dark(#d8c7a3,#5b4b2e);--floor:light-dark(#fbfcfc,#0d1d24);
@@ -80,8 +80,8 @@ main{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px)}
   </div>
   <div class="brand"><b>Communion Ministers</b><span>St. John the Baptist · Draper, Utah</span></div>
   <nav class="tabs" aria-label="Sections">
-    <a href="#schedule" data-v="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Schedule</a>
     <a href="#how" data-v="how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M7 8h10"/></svg>How it works</a>
+    <a href="#schedule" data-v="schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Schedule</a>
     <a href="#roster" data-v="roster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Roster</a>
   </nav>
   <span class="pill" id="status"><i></i>Connecting</span>
@@ -527,7 +527,7 @@ $("#copy").addEventListener("click", async () => {
 
 /* ================= ROUTING & START ================= */
 let lastView = null;
-function route(){ const v = ["schedule","how","roster"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "schedule";
+function route(){ const v = ["schedule","how","roster"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "how";
   if (v==="how" && lastView!=="how") playAll(); lastView = v;
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id==="v-"+v));
   document.querySelectorAll(".tabs a").forEach(a => a.dataset.v===v ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current")); }
