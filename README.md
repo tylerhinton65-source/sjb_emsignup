@@ -1,6 +1,6 @@
 # Communion Ministers — St. John the Baptist, Draper UT
 
-Sign-up app for Extraordinary Ministers of Holy Communion. Tabs: **How it works** (animated walkthrough), **Sign up** (pick a Mass, claim a spot; full list and CSV at the bottom), **Roster** (coverage for every Mass, plus a Current Mass button showing who's serving now, for the sacristy iPad). Pick a Mass, tap an open spot on the floor plan, and claim it. Filled spots lock for everyone.
+Sign-up app for Extraordinary Ministers of Holy Communion. Tabs: **Position sign up** (opens first; pick a Mass, claim a spot, and the Roster at the bottom: Current Mass button for the sacristy iPad, coverage for every Mass, full list and CSV) and **How it works** (animated walkthrough). Pick a Mass, tap an open spot on the floor plan, and claim it. Filled spots lock for everyone.
 
 **Live site:** https://tylerhinton65-source.github.io/sjb_emsignup/
 
@@ -37,4 +37,4 @@ git config core.hooksPath .githooks
 
 ## Current Mass (sacristy iPad)
 
-**Roster → Current Mass** (or the site with `#now` on the end) shows who is serving at each spot for the Mass that's happening now. It moves to the next Mass 30 minutes after each Mass starts, refreshes on its own, and keeps the iPad screen awake while it's open. Tip: in Safari, Share → **Add to Home Screen** turns it into a full-screen app icon.
+**Position sign up → Roster → Current Mass** (at the bottom of the page) (or the site with `#now` on the end) shows who is serving at each spot for the Mass that's happening now. It moves to the next Mass 30 minutes after each Mass starts, refreshes on its own, and keeps the iPad screen awake while it's open. Tip: in Safari, Share → **Add to Home Screen** turns it into a full-screen app icon.
